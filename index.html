@@ -18,7 +18,8 @@ button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 9px;cursor:pointer;white-space:nowrap;transition:.12s}
 button:hover{background:#283244;border-color:#46546b}
 :focus-visible{outline:2px solid #7fe3ff;outline-offset:2px}
-button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* 表单控件已经有蓝色边框反馈，不再叠一层橙色 outline */
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 #cv:focus{outline:none}
 button.on,button.active{background:#3a3520;border-color:var(--accent);color:var(--accent)}
@@ -63,11 +64,25 @@ hr{border:0;border-top:1px solid var(--line);margin:6px 0}
 .menu button{display:flex;width:100%;text-align:left;background:transparent;border:0;border-radius:5px;padding:6px 8px;gap:8px;align-items:center}
 .menu button:hover{background:#2c3648}
 .menu button.on{color:var(--accent);background:#332e1d}
-#historyMenu{max-height:330px;overflow-y:auto}
+#historyMenu{width:300px;min-width:0;max-width:calc(100vw - 12px);max-height:70vh;overflow-y:auto}
 #historyMenu .hist-item{display:flex;gap:7px;align-items:baseline;font-size:11.5px;line-height:1.45}
 #historyMenu .hist-item small{margin-left:auto;color:var(--muted);font-size:10px;flex:none}
 #historyMenu .hist-item.future{opacity:.45;font-style:italic}
 #historyMenu .hist-empty{color:var(--muted);font-size:11.5px;padding:6px 8px}
+.snap-save{display:flex;gap:5px;padding:3px 4px 8px}
+.snap-save input{flex:1;min-width:0;background:#0f131b;border:1px solid var(--line);border-radius:5px;
+  color:#e8edf7;font-size:11.5px;padding:5px 7px}
+.menu button.snap-go{flex:none;width:auto;background:#2c3648;border:1px solid #3b465a;border-radius:5px;
+  color:#e8edf7;font-size:11.5px;padding:5px 10px}
+.snap-row{display:flex;align-items:center;gap:3px;padding:1px 3px}
+.menu button.snap-open{flex:1;min-width:0;font-size:11.5px;padding:5px 6px;gap:6px}
+.menu button.snap-open small{flex:none}
+.menu button.snap-mini{flex:none;width:24px;height:24px;padding:0;justify-content:center;
+  font-size:12px;color:var(--muted);background:transparent}
+.menu button.snap-mini:hover{background:#3a2a2a;color:#ffb4a2}
+.snap-tag{flex:none;font-size:9.5px;color:var(--muted);border:1px solid var(--line);
+  border-radius:3px;padding:0 3px}
+.snap-manual .snap-tag{color:var(--accent2);border-color:#3c5a4a}
 .menu small{margin-left:auto;color:var(--muted)}
 .menu-title{color:var(--muted);font-size:11px;padding:4px 8px;letter-spacing:1px}
 #exportMenu{min-width:190px}
@@ -79,7 +94,6 @@ hr{border:0;border-top:1px solid var(--line);margin:6px 0}
 /* 主体三栏 */
 #workspace{flex:1;display:flex;position:relative;min-height:0}
 .panel{width:218px;flex:none;background:var(--panel);overflow-y:auto;overflow-x:hidden;padding:10px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
-.panel::-webkit-scrollbar{width:7px}.panel::-webkit-scrollbar-thumb{background:#364154;border-radius:4px}
 .panel>.section{flex:0 0 auto;min-width:0}
 .panel>.section.insp-section{flex:0 0 auto;min-height:0;max-width:100%;overflow:visible}
 #right{width:252px;border-left:1px solid var(--line)}
@@ -101,7 +115,6 @@ hr{border:0;border-top:1px solid var(--line);margin:6px 0}
 .modebar{display:flex;gap:5px}
 .modebar button{flex:1;font-size:12px}
 .list{display:flex;flex-direction:column;gap:3px;max-height:190px;overflow-y:auto}
-.list::-webkit-scrollbar{width:6px}.list::-webkit-scrollbar-thumb{background:#364154;border-radius:3px}
 .list-item{display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:5px;cursor:pointer;border:1px solid transparent;font-size:12px}
 .list-item:hover{background:#283244}
 .list-item.sel{background:#2d3a4c;border-color:#4b607d}
@@ -220,8 +233,6 @@ body.simple #secOpts hr{display:none}
 .recent-swatch.on{box-shadow:inset 0 0 0 2px var(--accent)}
 .help-wrap{display:flex;flex:1;min-height:0;margin-top:14px;border-top:1px solid var(--line)}
 .help-nav{flex:0 0 172px;display:flex;flex-direction:column;gap:2px;padding:10px 8px 10px 0;border-right:1px solid var(--line);height:100%;overflow-y:auto}
-.help-nav::-webkit-scrollbar,.help-body::-webkit-scrollbar{width:6px}
-.help-nav::-webkit-scrollbar-thumb,.help-body::-webkit-scrollbar-thumb{background:#364154;border-radius:3px}
 .help-nav button{width:100%;text-align:left;background:transparent;border:0;border-radius:6px;padding:7px 9px;font-size:12.5px;color:#c3ccdb}
 .help-nav button:hover{background:#2c3648}
 .help-nav button.on{background:#332e1d;color:var(--accent)}
@@ -415,6 +426,65 @@ body.simple #secOpts hr{display:none}
 #exportPanel .ep-btns button{font-size:11px;padding:5px 4px}
 #exportMenu{min-width:220px}
 
+/* ---------- 统一细滚动条：暗色轨道、圆角滑块、去掉原生上下箭头方块 ---------- */
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:#3d4a60;border:2px solid transparent;
+  border-radius:8px;background-clip:padding-box}
+*::-webkit-scrollbar-thumb:hover{background:#556784;border:2px solid transparent;background-clip:padding-box}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}
+*::-webkit-scrollbar-corner{background:transparent}
+*{scrollbar-width:thin;scrollbar-color:#3d4a60 transparent}
+
+/* ---------- 自定义下拉：替换系统白底弹出列表，风格与暗色界面一致 ---------- */
+.csel{position:relative;width:100%;min-width:0}
+.csel>select{position:absolute;inset:0;width:100%;height:100%;opacity:0;
+  pointer-events:none;z-index:1;border:0;padding:0;margin:0}
+.csel-btn{display:flex;width:100%;min-height:29px;align-items:center;justify-content:space-between;gap:6px;
+  background:#0f131b;border:1px solid var(--line);border-radius:5px;padding:5px 8px;
+  color:var(--txt);font-size:12.5px;text-align:left;line-height:1.35;white-space:nowrap}
+.csel-btn>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.csel-btn::after{content:'▾';flex:none;color:var(--muted);font-size:10px}
+.csel-btn:hover{background:#182130;border-color:#46546b}
+.csel-btn:focus-visible{outline:none;border-color:var(--accent2)}
+.csel.disabled .csel-btn{opacity:.45;cursor:not-allowed}
+.csel-pop{position:fixed;z-index:210;min-width:160px;max-width:calc(100vw - 16px);
+  max-height:230px;overflow-y:auto;background:#1a212d;border:1px solid #3b465a;
+  border-radius:8px;padding:5px;box-shadow:0 14px 34px #000b;display:none}
+.csel-pop.show{display:block}
+.csel-opt{display:flex;width:100%;align-items:center;gap:7px;text-align:left;background:transparent;
+  border:0;border-radius:5px;padding:6px 8px;font-size:12px;color:var(--txt);white-space:nowrap}
+.csel-opt:hover{background:#2c3648}
+.csel-opt.on{color:#7fe3ff;background:#233244}
+.csel-opt.on::before{content:'✓';flex:none}
+.csel-empty{color:var(--muted);font-size:12px;padding:6px 8px}
+
+/* ---------- 存档面板：手动档与自动快照分区，互不挤占 ---------- */
+.snap-sec{margin:2px 0 4px}
+.snap-sec>.menu-title{color:#8fb6d8;font-size:10.5px;padding:5px 8px 3px;
+  border-bottom:1px solid var(--line);margin-bottom:3px}
+.snap-sec.manual>.menu-title{color:var(--accent2)}
+.snap-sec .snap-row+.snap-row{margin-top:1px}
+
+/* ---------- 数字输入框 ----------
+   原生 number 的上下箭头是系统白底小方块，和暗色界面完全不搭。
+   外观换成同色系细步进按钮；点按增减、键盘上下键、min / max / step 全部照常。 */
+.numwrap{position:relative;display:block;width:100%}
+.numwrap>input[type=number]{-webkit-appearance:textfield;appearance:textfield;
+  padding-right:26px}
+.numwrap>input[type=number]::-webkit-inner-spin-button,
+.numwrap>input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.nstep{position:absolute;right:3px;width:18px;height:calc(50% - 2px);padding:0;
+  background:transparent;border:0;border-radius:3px;color:var(--muted);
+  font-size:9px;line-height:1;display:flex;align-items:center;justify-content:center;
+  cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;white-space:nowrap}
+.nstep.up{top:1px}
+.nstep.down{bottom:1px}
+.nstep:hover{background:#2c3648;color:#7fe3ff}
+.nstep:disabled{opacity:.3;cursor:default;touch-action:auto}
+.numwrap.scrubbing>input[type=number]{border-color:var(--accent2)}
+.numwrap.scrubbing .nstep{color:#7fe3ff;background:#2c3648}
+
 </style>
 </head>
 <body>
@@ -425,7 +495,7 @@ body.simple #secOpts hr{display:none}
   <button class="iconbtn" id="redoBtn" title="重做 (Ctrl+Shift+Z)" aria-label="重做">↷</button>
   <button class="iconbtn" id="resetBtn" title="重置：清空画布（可撤销）" aria-label="重置画布">↻</button>
   <div class="dropdown">
-    <button id="historyBtn" title="撤销历史">⧖ 历史</button>
+    <button id="historyBtn" title="保存与历史存档">⧖ 存档</button>
     <div class="menu" id="historyMenu"></div>
   </div>
   <div class="sep"></div>
@@ -980,8 +1050,16 @@ function undoStats(){
     hasFullSnapshots:undoStack.some(x=>x.state||x.maps)};
 }
 /* 撤销历史面板：列出每一步，点任意一步连续回退到那里 */
+function defaultSnapName(){
+  return M().name+' '+new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+}
+/* 手动保存与自动快照合并成一个「存档」面板：上面保存，中间存档列表，下面撤销记录 */
 function renderHistory(){
   const box=$('#historyMenu');if(!box)return;
+  const gen=(+box.dataset.gen||0)+1;box.dataset.gen=gen;
+  const head=`<div class="snap-save"><input id="snapName" type="text" aria-label="存档名称" placeholder="存档名称" value="${esc(defaultSnapName())}"><button class="snap-go" id="snapSave">保存</button></div>`+
+    '<div id="snapList"><div class="hist-empty">读取中…</div></div>'+
+    '<div class="menu-title">撤销记录</div>';
   const rows=[];
   for(let i=undoStack.length-1;i>=0;i--){
     const it=undoStack[i],age=Math.max(0,Math.round((Date.now()-it.ts)/1000));
@@ -991,15 +1069,42 @@ function renderHistory(){
     const it=redoStack[redoStack.length-1-j];
     rows.push(`<button class="hist-item future" data-redo="${j+1}">↷ ${esc(it.label)}</button>`);
   }
-  rows.push('<div class="menu-title">自动快照</div>');
-  box.innerHTML=rows.join('');
+  if(!rows.length)rows.push('<div class="hist-empty">还没有可撤销的操作</div>');
+  box.innerHTML=head+rows.join('');
+  const inp=$('#snapName',box);
+  if(inp)inp.onkeydown=e=>{e.stopPropagation();
+    if(e.key==='Enter'){e.preventDefault();$('#snapSave',box).click();}};
+  const save=$('#snapSave',box);
+  if(save)save.onclick=e=>{
+    e.stopPropagation();
+    const name=(inp&&inp.value.trim())||defaultSnapName();
+    lastSnapTs=Date.now();
+    saveSnapshot(name,'manual');
+    scheduleSave();                 /* 立即落盘，同时不会重复生成自动快照 */
+    toast('已保存存档：'+name);
+    setTimeout(()=>{if(box.isConnected)renderHistory();},160);
+  };
+  const holder=$('#snapList',box);
   listSnapshots(list=>{
-    if(!box.isConnected)return;
-    const el=document.createElement('div');
-    el.innerHTML=list.length
-      ? list.map(x=>`<button class="hist-item" data-snap="${x.ts}">${esc(x.label)}<small>${new Date(Math.floor(x.ts/1000)).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}</small></button>`).join('')
-      : '<div class="hist-empty">还没有自动快照</div>';
-    box.appendChild(el);
+    if(!box.isConnected||+box.dataset.gen!==gen||!holder.isConnected)return;
+    const row=x=>{
+      const manual=x.kind==='manual';
+      const t=new Date(Math.floor(x.ts/1000)).toLocaleString('zh-CN',
+        {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+      return `<div class="snap-row ${manual?'snap-manual':''}" data-ts="${x.ts}">`+
+        `<button class="snap-open" data-snap="${x.ts}" title="新建地图回看这份存档">`+
+          `<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.label)}</span>`+
+          `<small>${esc(t)}</small></button>`+
+        `<button class="snap-mini" data-snap-rename="${x.ts}" title="重命名">✎</button>`+
+        `<button class="snap-mini" data-snap-del="${x.ts}" title="删除这份存档">✕</button></div>`;
+    };
+    const manual=list.filter(x=>x.kind==='manual'),auto=list.filter(x=>x.kind!=='manual');
+    /* 手动档固定在上半段，自动快照再多也不会把它挤到看不见 */
+    holder.innerHTML=
+      '<div class="snap-sec manual"><div class="menu-title">手动存档 '+(manual.length?'('+manual.length+')':'')+'</div>'+
+        (manual.length?manual.map(row).join(''):'<div class="hist-empty">填个名字点「保存」即可留一份</div>')+'</div>'+
+      '<div class="snap-sec"><div class="menu-title">自动快照 '+(auto.length?'('+auto.length+')':'')+'</div>'+
+        (auto.length?auto.map(row).join(''):'<div class="hist-empty">编辑时会自动留版本</div>')+'</div>';
   });
 }
 function gotoHistory(idx){let guard=0;while(undoStack.length>idx&&guard++<120)undo();}
@@ -1032,25 +1137,78 @@ function openIDB(){
     }catch(_){res(null);}
   });
 }
-function snapRecord(label){
+/* 存档只保存「当前这一张地图」，不是整个地图列表。
+   回看时也只新建这一张，不会把工程里所有图都复制一份。 */
+function snapRecord(label,kind){
   return {ts:Date.now()*1000+Math.floor(Math.random()*1000),label:label||M().name,
-    data:JSON.stringify({maps:P.maps,active:P.active,prefs:P.prefs})};
+    kind:kind||'auto',scope:'map',
+    data:JSON.stringify({maps:[M()],active:0})};
 }
-function saveSnapshot(label){
-  const rec=snapRecord(label);
+/* 手动存档和自动快照是同一批记录。裁剪时先淘汰最旧的自动快照，
+   用户自己保存的存档尽量保留，不会被后台自动版本挤掉。 */
+function trimSnaps(arr,newTs){
+  const sorted=arr.slice().sort((a,b)=>a.ts-b.ts);
+  const hasNew=sorted.some(x=>String(x.ts)===String(newTs));
+  let over=Math.max(0,sorted.length-SNAP_MAX+(hasNew?0:1));
+  const drop=new Set();
+  for(const x of sorted){if(over<=0)break;if(x.kind!=='manual'&&String(x.ts)!==String(newTs)){drop.add(String(x.ts));over--;}}
+  for(const x of sorted){if(over<=0)break;if(!drop.has(String(x.ts))&&String(x.ts)!==String(newTs)){drop.add(String(x.ts));over--;}}
+  return arr.filter(x=>!drop.has(String(x.ts)));
+}
+function saveSnapshot(label,kind){
+  const rec=snapRecord(label,kind);
   if(!idb){
     let arr=[];try{arr=JSON.parse(localStorage.getItem(SNAP_LS)||'[]');}catch(_){}
-    arr.push(rec);while(arr.length>3)arr.shift();
+    arr.push(rec);arr=trimSnaps(arr,rec.ts);
     try{localStorage.setItem(SNAP_LS,JSON.stringify(arr));}catch(_){}
     return;
   }
   try{
     const tx=idb.transaction(IDB_STORE,'readwrite'),st=tx.objectStore(IDB_STORE);
     st.put(rec);
-    const q=st.getAllKeys();
-    q.onsuccess=()=>{const ks=(q.result||[]).sort((a,b)=>a-b);
-      while(ks.length>SNAP_MAX)st.delete(ks.shift());};
+    const q=st.getAll();
+    q.onsuccess=()=>{
+      const all=q.result||[];
+      const sorted=all.slice().sort((a,b)=>a.ts-b.ts);
+      const hasNew=sorted.some(x=>String(x.ts)===String(rec.ts));
+      let over=Math.max(0,sorted.length-SNAP_MAX+(hasNew?0:1));
+      for(const x of sorted){if(over<=0)break;
+        if(x.kind!=='manual'&&String(x.ts)!==String(rec.ts)){st.delete(x.ts);over--;}}
+      for(const x of sorted){if(over<=0)break;
+        if(x.kind==='manual'&&String(x.ts)!==String(rec.ts)){st.delete(x.ts);over--;}}
+    };
   }catch(_){}
+}
+function renameSnapshot(ts,label,cb){
+  const done=()=>{if(cb)cb();};
+  if(!idb){
+    let arr=[];try{arr=JSON.parse(localStorage.getItem(SNAP_LS)||'[]');}catch(_){}
+    const f=arr.find(x=>String(x.ts)===String(ts));
+    if(f){f.label=label;f.kind='manual';
+      try{localStorage.setItem(SNAP_LS,JSON.stringify(arr));}catch(_){}}
+    done();return;
+  }
+  try{
+    const tx=idb.transaction(IDB_STORE,'readwrite'),st=tx.objectStore(IDB_STORE);
+    const q=st.get(+ts);
+    q.onsuccess=()=>{const r=q.result;
+      if(r){r.label=label;r.kind='manual';st.put(r);}
+      tx.oncomplete=done;};
+    q.onerror=done;
+  }catch(_){done();}
+}
+function deleteSnapshot(ts,cb){
+  const done=()=>{if(cb)cb();};
+  if(!idb){
+    let arr=[];try{arr=JSON.parse(localStorage.getItem(SNAP_LS)||'[]');}catch(_){}
+    arr=arr.filter(x=>String(x.ts)!==String(ts));
+    try{localStorage.setItem(SNAP_LS,JSON.stringify(arr));}catch(_){}
+    done();return;
+  }
+  try{
+    const tx=idb.transaction(IDB_STORE,'readwrite');
+    tx.objectStore(IDB_STORE).delete(+ts);tx.oncomplete=done;tx.onerror=done;
+  }catch(_){done();}
 }
 function listSnapshots(cb){
   if(!idb){let arr=[];try{arr=JSON.parse(localStorage.getItem(SNAP_LS)||'[]');}catch(_){}
@@ -1061,18 +1219,26 @@ function listSnapshots(cb){
     q.onerror=()=>cb([]);
   }catch(_){cb([]);}
 }
+/* 回看存档：把存档里的地图作为新地图追加到列表并切过去。
+   当前正在画的图、其它已有地图和界面偏好一律不动，不再是覆盖式恢复。 */
 function restoreSnapshot(ts){
   const done=data=>{
-    if(!data){toast('该快照已不可用');return;}
+    if(!data){toast('该存档已不可用');return;}
     try{
       const d=JSON.parse(data);
-      pushUndo('恢复历史快照');
-      P.maps=d.maps.map(normalizeMap);
-      P.active=clamp(d.active||0,0,P.maps.length-1);
-      if(d.prefs)P.prefs=Object.assign(P.prefs,d.prefs);
+      const src=Array.isArray(d.maps)?d.maps:(d.cells?[d]:[]);
+      const maps=src.filter(x=>x&&typeof x==='object'&&('cells'in x||'rooms'in x))
+        .map(x=>normalizeMap(JSON.parse(JSON.stringify(x))));
+      if(!maps.length)throw new Error('empty');
+      pushUndo('从存档新建地图');
+      const add=maps.map(x=>{
+        const c=JSON.parse(JSON.stringify(x));c.id=uid();c.name=c.name+'（回看）';return c;
+      });
+      P.maps.push(...add);
+      P.active=P.maps.length-add.length+clamp(Number(d.active)||0,0,add.length-1);
       ui.sel=null;ui.activeRoom=null;ui.mode='map';ui.readonly=false;
-      commit();fit();toast('已恢复历史快照');
-    }catch(_){toast('快照读取失败');}
+      commit();fit();toast('已新建 '+add.length+' 张地图回看存档，原有地图未改动');
+    }catch(_){toast('存档读取失败');}
   };
   if(!idb){let arr=[];try{arr=JSON.parse(localStorage.getItem(SNAP_LS)||'[]');}catch(_){}
     const f=arr.find(x=>String(x.ts)===String(ts));done(f&&f.data);return;}
@@ -1091,7 +1257,7 @@ function scheduleSave(){
       $('#saveState').textContent='已保存';
     }catch(e){$('#saveState').textContent='保存失败';}
     /* 20 秒节流自动留一份版本，误按重置或改崩了都能从历史快照回来 */
-    if(Date.now()-lastSnapTs>20000){lastSnapTs=Date.now();saveSnapshot('自动快照');}
+    if(Date.now()-lastSnapTs>20000){lastSnapTs=Date.now();saveSnapshot('自动快照 '+M().name,'auto');}
   },400);
 }
 function commit(){renderAll();scheduleSave();}
@@ -1229,7 +1395,19 @@ function drawScene(g,F,opt){
     g.strokeStyle='rgba(255,255,255,.42)';g.lineWidth=clamp(F.cs*.05,.5,1.5);
     g.strokeRect(p.x+hp,p.y+hp,F.cs-hp*2,F.cs-hp*2);
   }
-  if(!opt.export&&ui.drag&&(ui.drag.type==='rect'||ui.drag.type==='subrect'||ui.drag.type==='marquee'))drawDragRect(g,F);
+  if(!opt.export&&ui.drag&&(ui.drag.type==='rect'||ui.drag.type==='subrect'||ui.drag.type==='marquee'||ui.drag.type==='submarquee'))drawDragRect(g,F);
+  /* 按住 Shift 拖文本时给一条对齐辅助线，直观看出当前锁的是水平还是垂直 */
+  if(!opt.export&&ui.drag&&ui.drag.type==='text'&&ui.drag.lockAxis){
+    const t=find(M().texts,ui.drag.id);
+    if(t){
+      const q=F.toS(t.x,t.y);
+      g.save();g.strokeStyle='rgba(127,227,255,.38)';g.lineWidth=1;g.setLineDash([6,5]);
+      g.beginPath();
+      if(ui.drag.lockAxis==='x'){g.moveTo(0,Math.round(q.y)+.5);g.lineTo(F.w,Math.round(q.y)+.5);}
+      else{g.moveTo(Math.round(q.x)+.5,0);g.lineTo(Math.round(q.x)+.5,F.h);}
+      g.stroke();g.restore();
+    }
+  }
   g.restore();
   exportTransparent=false;
 }
@@ -1511,6 +1689,37 @@ function drawRoom(g,F,opt){
       g.fillText(info.glyph,Math.round(p.x+ss/2),Math.round(p.y+ss/2));
     }
   }
+  /* 选中的子格：和地图界面「选中」同一套青色，只留一层淡填充 + 选区外轮廓。
+     相邻子格共享的边会被邻居抵消，批量选区内部不再逐格描边糊成网格。
+     单格与批量完全同一种画法，区别只是轮廓范围大小。 */
+  if(!opt.export&&ui.sel&&(ui.sel.type==='sub'||ui.sel.type==='submulti')){
+    const keys=ui.sel.type==='submulti'?subMultiAll(ui.sel):[ui.sel.key];
+    const rects=[];
+    for(const key of keys){
+      const b=subKeyRect(key,m);if(!b)continue;
+      if(m.cells[Math.floor(b.x0)+','+Math.floor(b.y0)]!==rid)continue;
+      const q=F.toS(b.x0,b.y0),w=(b.x1-b.x0)*F.cs,h=(b.y1-b.y0)*F.cs;
+      if(w>=1&&h>=1)rects.push({x:q.x,y:q.y,w,h});
+    }
+    /* 边中点在相邻矩形里就不画这条边；混合粒度时也能正确只留外轮廓 */
+    const hit=(x,y,skip)=>rects.some((r,i)=>i!==skip&&
+      x>=r.x-.01&&x<=r.x+r.w+.01&&y>=r.y-.01&&y<=r.y+r.h+.01);
+    g.save();
+    g.fillStyle='rgba(127,227,255,.13)';
+    for(const r of rects)g.fillRect(r.x,r.y,r.w,r.h);
+    g.beginPath();
+    rects.forEach((r,i)=>{
+      const mx=r.x+r.w/2,my=r.y+r.h/2;
+      if(!hit(mx,r.y-.6,i)){g.moveTo(r.x,r.y);g.lineTo(r.x+r.w,r.y);}
+      if(!hit(mx,r.y+r.h+.6,i)){g.moveTo(r.x,r.y+r.h);g.lineTo(r.x+r.w,r.y+r.h);}
+      if(!hit(r.x-.6,my,i)){g.moveTo(r.x,r.y);g.lineTo(r.x,r.y+r.h);}
+      if(!hit(r.x+r.w+.6,my,i)){g.moveTo(r.x+r.w,r.y);g.lineTo(r.x+r.w,r.y+r.h);}
+    });
+    g.lineJoin='round';g.lineCap='round';
+    g.strokeStyle='rgba(4,7,12,.65)';g.lineWidth=4;g.stroke();
+    g.strokeStyle='#7fe3ff';g.lineWidth=2.2;g.stroke();
+    g.restore();
+  }
   /* 房间名 */
   const bb=roomBounds(m,rid)[rid];
   if(bb&&F.cs>=12){
@@ -1522,13 +1731,17 @@ function drawRoom(g,F,opt){
     g.font='11px sans-serif';g.lineWidth=2;
     g.strokeText('灰盒 '+n+'×',tx,ty-5);g.fillStyle='#9aa6ba';g.fillText('灰盒 '+n+'×',tx,ty-5);
   }
-  /* 悬停子格 */
+  /* 悬停子格：同一套青色、比选中轻一档的细框，和选中态风格一致又不抢眼 */
   if(!opt.export&&ui.hover&&ui.mode==='room'&&ui.px!=null){
     const s=subAt(ui.px,ui.py);
     if(s&&m.cells[s.x+','+s.y]===rid){
-      const p=F.toS(s.x+s.i/n,s.y+s.j/n),hp=Math.min(.5,sub*.08);
-      g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=clamp(sub*.06,.5,1.5);
-      g.strokeRect(p.x+hp,p.y+hp,Math.max(0,sub-hp*2),Math.max(0,sub-hp*2));
+      const p=F.toS(s.x+s.i/n,s.y+s.j/n);
+      g.save();
+      g.fillStyle='rgba(127,227,255,.07)';g.fillRect(p.x,p.y,sub,sub);
+      g.strokeStyle='rgba(4,7,12,.55)';g.lineWidth=2.5;g.strokeRect(p.x,p.y,sub,sub);
+      g.strokeStyle='rgba(127,227,255,.65)';g.lineWidth=1.2;
+      g.strokeRect(p.x+.5,p.y+.5,Math.max(0,sub-1),Math.max(0,sub-1));
+      g.restore();
     }
   }
   drawRoomMarkers(g,F);
@@ -1971,10 +2184,199 @@ function renderKeys(){
   ).join(''):'';
   $('#keyHint').classList.toggle('hidden',m.keys.length>0);
 }
+/* ---------- 自定义下拉 ----------
+   原生 select 的弹出列表是系统白底，还会带粗滚动条和上下箭头方块，和暗色界面完全不搭。
+   这里保留 select 本体（值、change 事件、禁用状态全部沿用），只把展示与弹出层换成暗色组件。 */
+const CSEL=[];
+function closeCsel(except){
+  CSEL.forEach(o=>{if(o!==except)o.pop.classList.remove('show');});
+}
+function enhanceSelect(sel){
+  if(!sel||sel.dataset.csel)return;
+  sel.dataset.csel='1';
+  const wrap=document.createElement('div');wrap.className='csel';
+  sel.parentNode.insertBefore(wrap,sel);wrap.appendChild(sel);
+  const btn=document.createElement('button');
+  btn.type='button';btn.className='csel-btn';btn.setAttribute('aria-haspopup','listbox');
+  const label=document.createElement('span');btn.appendChild(label);wrap.appendChild(btn);
+  const pop=document.createElement('div');
+  pop.className='csel-pop';pop.setAttribute('role','listbox');document.body.appendChild(pop);
+  const rec={sel,pop,btn,wrap};CSEL.push(rec);
+  const sync=()=>{
+    const o=sel.options[sel.selectedIndex];
+    label.textContent=o?o.textContent:'选择…';
+    btn.disabled=!!sel.disabled;wrap.classList.toggle('disabled',!!sel.disabled);
+  };
+  const build=()=>{
+    const opts=[...sel.options];
+    pop.innerHTML=opts.length
+      ? opts.map((o,i)=>`<button type="button" class="csel-opt ${i===sel.selectedIndex?'on':''}" data-i="${i}" role="option">${esc(o.textContent)}</button>`).join('')
+      : '<div class="csel-empty">暂无可选项</div>';
+  };
+  const open=()=>{
+    if(sel.disabled)return;
+    closeCsel(rec);build();sync();
+    const r=btn.getBoundingClientRect();
+    pop.style.minWidth=Math.min(Math.max(r.width,160),window.innerWidth-16)+'px';
+    pop.classList.add('show');
+    const pr=pop.getBoundingClientRect();
+    let top=r.bottom+4;
+    if(top+pr.height>window.innerHeight-8)top=Math.max(8,r.top-pr.height-4);
+    pop.style.left=Math.max(8,Math.min(r.left,window.innerWidth-pr.width-8))+'px';
+    pop.style.top=top+'px';
+    const on=pop.querySelector('.csel-opt.on');if(on)on.scrollIntoView({block:'nearest'});
+  };
+  btn.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(pop.classList.contains('show'))pop.classList.remove('show');else open();
+  });
+  pop.addEventListener('click',e=>{
+    const o=e.target.closest('.csel-opt');if(!o)return;
+    e.stopPropagation();
+    sel.selectedIndex=+o.dataset.i;
+    sel.dispatchEvent(new Event('change',{bubbles:true}));
+    pop.classList.remove('show');sync();
+  });
+  pop.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.stopPropagation();pop.classList.remove('show');btn.focus();}
+  });
+  sel.addEventListener('change',sync);
+  /* 装置添加下拉会随搜索框重建 options，同步按钮文字并刷新已打开的列表 */
+  if(window.MutationObserver)new MutationObserver(()=>{
+    sync();if(pop.classList.contains('show'))build();
+  }).observe(sel,{childList:true,attributes:true,attributeFilter:['disabled']});
+  sync();
+}
+function enhanceAllSelects(root){
+  for(let i=CSEL.length-1;i>=0;i--)
+    if(!CSEL[i].sel.isConnected){CSEL[i].pop.remove();CSEL.splice(i,1);}
+  $$('select:not([data-csel])',root||document).forEach(enhanceSelect);
+}
+/* 数字输入框：保留功能，只把原生 spinner 换成暗色细按钮 */
+const NSTEP=[];
+let nActive=null;
+function enhanceNumberSteppers(root){
+  for(let i=NSTEP.length-1;i>=0;i--)
+    if(!NSTEP[i].inp.isConnected)NSTEP.splice(i,1);
+  $$('input[type=number]:not([data-nstep])',root||document).forEach(inp=>{
+    inp.dataset.nstep='1';
+    const wrap=document.createElement('div');wrap.className='numwrap';
+    inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
+    const mk=(cls,txt,label)=>{
+      const b=document.createElement('button');b.type='button';b.className='nstep '+cls;
+      b.textContent=txt;b.setAttribute('aria-label',label);
+      b.title='按住上下拖动可连续调节，按住不放会加速，滚轮也可调节';b.tabIndex=-1;
+      wrap.appendChild(b);return b;
+    };
+    const up=mk('up','▴','增加'),dn=mk('down','▾','减少');
+
+    const st=()=>{const v=parseFloat(inp.step);return Number.isFinite(v)&&v>0?v:1;};
+    const lo=()=>{const v=parseFloat(inp.min);return Number.isFinite(v)?v:-Infinity;};
+    const hi=()=>{const v=parseFloat(inp.max);return Number.isFinite(v)?v:Infinity;};
+    const digits=()=>Math.min((String(st()).split('.')[1]||'').length+2,6);
+    const round=v=>parseFloat(v.toFixed(digits()));
+    /* 只发 input：检查器绑定靠 input 实时更新画布；change 等交互结束再发一次 */
+    const setVal=v=>{
+      if(inp.disabled||inp.readOnly)return;
+      let n=round(Math.min(hi(),Math.max(lo(),v)));
+      if(!Number.isFinite(n))n=round(lo()===-Infinity?0:lo());
+      const str=String(n);
+      if(inp.value!==str){
+        inp.value=str;
+        inp.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+    };
+    const emitChange=()=>inp.dispatchEvent(new Event('change',{bubbles:true}));
+    const cur=()=>{const v=parseFloat(inp.value);return Number.isFinite(v)?v:0;};
+    const step=(dir,finish=true)=>{
+      if(inp.disabled||inp.readOnly)return;
+      setVal(cur()+dir*st());
+      if(finish)emitChange();
+    };
+
+    let skipClick=false;
+    const cleanup=()=>{
+      if(!nActive)return;
+      clearTimeout(nActive.timer);
+      window.removeEventListener('pointermove',onMove,true);
+      window.removeEventListener('pointerup',onUp,true);
+      window.removeEventListener('pointercancel',onUp,true);
+      wrap.classList.remove('scrubbing');
+      if(nActive.repeating||nActive.scrubbed){
+        emitChange();
+        skipClick=true;            /* 吞掉长按 / 拖动结束时那次多余的 click */
+      }
+      nActive=null;
+    };
+    const onMove=e=>{
+      const a=nActive;if(!a||a.inp!==inp)return;
+      const dy=a.startY-e.clientY;
+      if(!a.scrubbed&&Math.abs(dy)>3){
+        a.scrubbed=true;a.repeating=false;clearTimeout(a.timer);
+        wrap.classList.add('scrubbing');
+      }
+      if(a.scrubbed){
+        if(e.cancelable)e.preventDefault();
+        /* 向上拖增大、向下拖减小；按住位置即为基准，不会累计漂移 */
+        setVal(a.startVal+Math.round(dy/7)*st());
+      }
+    };
+    const onUp=e=>{if(nActive&&nActive.inp===inp)cleanup();};
+    const startRepeat=dir=>{
+      const a=nActive;if(!a||a.inp!==inp||a.scrubbed)return;
+      a.repeating=true;
+      let delay=150;
+      const tick=()=>{
+        if(!nActive||nActive!==a)return;
+        step(dir,false);
+        delay=Math.max(45,delay-10);
+        a.timer=setTimeout(tick,delay);
+      };
+      tick();
+    };
+    const onDown=(dir,e)=>{
+      if(inp.disabled||inp.readOnly)return;
+      e.stopPropagation();
+      cleanup();
+      nActive={inp,startY:e.clientY,startVal:cur(),dir,
+        repeating:false,scrubbed:false,timer:null};
+      window.addEventListener('pointermove',onMove,true);
+      window.addEventListener('pointerup',onUp,true);
+      window.addEventListener('pointercancel',onUp,true);
+      /* 按住不放 300ms 后开始连发并逐渐加速，等同原生 spinner 的手感 */
+      nActive.timer=setTimeout(()=>startRepeat(dir),300);
+    };
+    up.addEventListener('pointerdown',e=>onDown(1,e));
+    dn.addEventListener('pointerdown',e=>onDown(-1,e));
+    const click=(dir,e)=>{
+      e.preventDefault();e.stopPropagation();
+      if(skipClick){skipClick=false;return;}
+      step(dir);
+    };
+    up.addEventListener('click',e=>click(1,e));
+    dn.addEventListener('click',e=>click(-1,e));
+    /* 鼠标停在数字框上滚轮也能调，不干扰画布缩放（画布只监听自己的 wheel） */
+    wrap.addEventListener('wheel',e=>{
+      if(inp.disabled||inp.readOnly)return;
+      e.preventDefault();e.stopPropagation();
+      step(e.deltaY<0?1:-1);
+    },{passive:false});
+    const sync=()=>{up.disabled=dn.disabled=!!inp.disabled;};
+    if(window.MutationObserver)new MutationObserver(sync)
+      .observe(inp,{attributes:true,attributeFilter:['disabled']});
+    sync();NSTEP.push({inp});
+  });
+}
+document.addEventListener('pointerdown',e=>{
+  if(!e.target.closest('.csel-pop')&&!e.target.closest('.csel-btn'))closeCsel();
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCsel();},true);
+
 function renderMapMenu(){
   $('#mapsMenu').innerHTML='<div class="menu-title">地图列表</div>'+
     P.maps.map((m,i)=>`<button data-map="${i}" class="${i===P.active?'on':''}">${i===P.active?'●':'○'} ${esc(m.name)} <small>${Object.keys(m.cells).length} 格</small></button>`).join('')+
     '<hr><button data-act="new">＋ 新建地图</button>'+
+    '<button data-act="snaps">⧖ 从存档新建地图</button>'+
     '<button data-act="demo">✦ 载入示例地图</button><button data-act="dup">⧉ 复制当前地图</button><button data-act="rename">✎ 重命名当前地图</button><button data-act="del">✕ 删除当前地图</button>';
 }
 function renderMode(){
@@ -1995,7 +2397,7 @@ function updateStatus(){
     ? '点空白处新建文本框，点已有文本可编辑或拖动，Ctrl+D 固定或解除'
     : (ui.mode==='map'
       ? '拖动绘制单元格，按住 Alt 擦除，Shift 新建房间'
-      : `房间模式：${({select:'选择',paint:'画笔',rect:'矩形',erase:'擦除',text:'文本',pan:'平移'})[tool]||''}，材质「${matOf(ui.material,M()).label}」，细分 ${M().subdiv}×`);
+      : `房间模式：${({select:'选择',paint:'画笔',rect:'矩形',erase:'擦除',text:'文本',pan:'平移'})[tool]||''}，材质「${matOf(ui.material,M()).label}」，细分 ${M().subdiv}×，选择工具拖框可批量选子格`);
   cv.classList.toggle('pan',(ui.mode==='map'?ui.tool:ui.rtool)==='pan'||ui.space);
 }
 function bindColorChip(box,obj,field='color',sel='#iColor'){
@@ -2269,6 +2671,16 @@ function renderInspector(){
       `<div class="btnrow"><button id="iMultiLockBtn">应用条件</button></div>`+
       `<div class="btnrow"><button id="iDel" class="danger">删除所选</button><button id="iClearSel">取消选择</button></div>`+
       `<p class="hintline">按住 Ctrl 或 Shift 再框选可追加到当前选择；Ctrl+D 也能批量固定或解除。</p>`;
+  }else if(s.type==='submulti'){
+     const all=subMultiAll(s),filled=all.filter(k=>m.sub[k]);
+     const tally={};for(const k of filled){const q=parseSub(m.sub[k],m);if(q)tally[q.label]=(tally[q.label]||0)+1;}
+     const r=ui.activeRoom&&find(m.rooms,ui.activeRoom),d=r&&r.locked?'disabled':'';
+     h=head('批量子格',s.keys.length+' 格')+
+       `<div class="sub-cur muted"><span>选区内 ${filled.length} 格有材质，共 ${all.length} 格</span></div>`+
+       `<div class="insp-meta">${Object.keys(tally).map(k=>`<span>${esc(k)} ${tally[k]}</span>`).join('')||'<span>当前全为空</span>'}</div>`+
+       (d?'<div class="sub-readonly">所属房间已固定，只读</div>':'')+
+       `<div class="matgrid" style="margin-top:8px">${MATERIALS.map(x=>{const mm=matOf(x.id,m);return `<button class="mat" data-setmat="${x.id}" ${d}><i style="background:${mm.color}">${mm.glyph}</i>${mm.label}</button>`;}).join('')}</div>`+
+       `<div class="btnrow"><button id="iSubClear" class="danger" ${d}>清除所选材质</button><button id="iClearSel">取消选择</button></div>`;
   }else if(s.type==='sub'){
     const cur=m.sub[s.key],info=cur?parseSub(cur,m):null;
     const r=ui.activeRoom&&find(m.rooms,ui.activeRoom),d=r&&r.locked?'disabled':'';
@@ -2335,8 +2747,11 @@ function renderInspector(){
   $$('[data-setmat]',box).forEach(b=>b.addEventListener('click',()=>{
     const r=ui.activeRoom&&find(m.rooms,ui.activeRoom);
     if(r&&r.locked){toast('该房间已固定，请先取消固定');return;}
+    if(s&&s.type==='submulti'){applySubMultiMaterial(b.dataset.setmat);return;}
     pushUndo();m.sub[s.key]=subWith(m.sub[s.key],b.dataset.setmat,m);commit();
   }));
+  bind('#iSubClear','click',()=>applySubMultiMaterial(null));
+  bind('#iClearSel','click',()=>{ui.sel=null;renderAll();});
   bind('#iNewLock','click',()=>{
     pushUndo();const l={id:uid(),name:'开启条件 '+m.seq.lock++,color:LOCK_COLORS[m.locks.length%LOCK_COLORS.length],keyIds:[]};
     m.locks.push(l);obj.lockId=l.id;ui.sel={type:'lock',id:l.id};commit();toast('已新建 '+l.name+'，可勾选装置');
@@ -2503,6 +2918,8 @@ function renderInspector(){
     bind('#iClearSel','click',()=>{ui.sel=null;renderAll();});
   }
   partitionInspector(box);
+  enhanceAllSelects(box);
+  enhanceNumberSteppers(box);
 }
 function setMultiFixed(v){
   if(readonlyGuard())return;
@@ -2569,6 +2986,50 @@ function subAt(px,py){
   const c=cellAt(px,py),n=M().subdiv;
   return {x:c.x,y:c.y,i:clamp(Math.floor(c.fx*n),0,n-1),j:clamp(Math.floor(c.fy*n),0,n-1)};
 }
+/* 房间灰盒批量选择：框选范围内的「当前网格键」+ 物理重叠的旧粒度子格键。
+   旧粒度子格按自己绘制时的细分显示，只有按物理矩形相交才能一起选中。 */
+function subKeyRect(key,m){
+  const mt=/^(-?\d+),(-?\d+):(\d+),(\d+)$/.exec(key);if(!mt)return null;
+  const x=+mt[1],y=+mt[2],i=+mt[3],j=+mt[4];
+  const v=m.sub[key],info=v?parseSub(v,m):null,n=info?info.n:m.subdiv;
+  if(i>=n||j>=n)return null;
+  return {x0:x+i/n,y0:y+j/n,x1:x+(i+1)/n,y1:y+(j+1)/n};
+}
+function subMultiAll(s){return s?[...new Set([...(s.keys||[]),...(s.overlapKeys||[])])]:[];}
+function collectSubKeys(m,a,b,rid){
+  const n=m.subdiv;
+  const gx0=Math.min(a.x*n+a.i,b.x*n+b.i),gx1=Math.max(a.x*n+a.i,b.x*n+b.i);
+  const gy0=Math.min(a.y*n+a.j,b.y*n+b.j),gy1=Math.max(a.y*n+a.j,b.y*n+b.j);
+  const wx0=gx0/n,wx1=(gx1+1)/n,wy0=gy0/n,wy1=(gy1+1)/n;
+  const keys=[];
+  for(let gx=gx0;gx<=gx1;gx++)for(let gy=gy0;gy<=gy1;gy++){
+    const cx=Math.floor(gx/n),cy=Math.floor(gy/n),i=gx-cx*n,j=gy-cy*n;
+    if(m.cells[cx+','+cy]!==rid)continue;
+    keys.push(cx+','+cy+':'+i+','+j);
+  }
+  const overlapKeys=[];
+  for(const key in m.sub){
+    const b2=subKeyRect(key,m);if(!b2)continue;
+    const cx=+key.split(':')[0].split(',')[0],cy=+key.split(':')[0].split(',')[1];
+    if(m.cells[cx+','+cy]!==rid)continue;
+    if(b2.x0<wx1&&b2.x1>wx0&&b2.y0<wy1&&b2.y1>wy0)overlapKeys.push(key);
+  }
+  return {keys,overlapKeys};
+}
+/* 批量应用：整片选区统一铺成当前细分的新材质；传 null 表示清除。
+   先删掉旧粒度子格，避免同一位置叠着两种粒度的块。选区本身保留，方便连续调整。 */
+function applySubMultiMaterial(id){
+  const s=ui.sel;if(!s||s.type!=='submulti')return;
+  const m=M(),r=ui.activeRoom&&find(m.rooms,ui.activeRoom);
+  if(ui.readonly){toast('只读视图不能编辑灰盒');return;}
+  if(r&&r.locked){toast('该房间已固定，请先取消固定');return;}
+  const all=subMultiAll(s);
+  pushUndo();
+  for(const k of all)delete m.sub[k];
+  if(id)for(const k of s.keys)m.sub[k]=makeSub(id,m);
+  commit();
+  toast(id?'已给 '+s.keys.length+' 个子格设置「'+matOf(id,m).label+'」':'已清除 '+all.length+' 个子格的材质');
+}
 function subRange(d,fn){
   const n=M().subdiv,m=M();
   const ax=d.start.x*n+d.start.i,bx=d.cur.x*n+d.cur.i,ay=d.start.y*n+d.start.j,by=d.cur.y*n+d.cur.j;
@@ -2622,6 +3083,7 @@ function deleteSel(){
   }
   const key={room:'rooms',area:'areas',text:'texts'}[s.type];
   if(key){const o=find(m[key],s.id);if(o&&o.locked){toast('已固定，请先取消固定');return;}}
+  if(s.type==='submulti'){applySubMultiMaterial(null);return;}
   if(s.type==='sub'){
     const r=ui.activeRoom&&find(m.rooms,ui.activeRoom);
     if(r&&r.locked){toast('该房间已固定，请先取消固定');return;}
@@ -2645,7 +3107,8 @@ function setTool(t){ui.tool=t;ui.drag=null;renderTools();updateStatus();draw();}
 function setRTool(t){ui.rtool=t;ui.drag=null;renderTools();updateStatus();draw();}
 function beginTextDrag(t,p){
   if(t.locked)return;
-  ui.drag={type:'text',id:t.id,sx:p.x,sy:p.y,wx:t.x,wy:t.y,moved:false,undone:false};
+  ui.drag={type:'text',id:t.id,sx:p.x,sy:p.y,wx:t.x,wy:t.y,
+    lx:p.x,ly:p.y,lockAxis:null,lockBase:null,moved:false,undone:false};
 }
 function focusTextEditor(selectAll,targetId){
   /* 抽屉式面板里自动聚焦会触发浏览器把输入框滚进视口，导致右栏错位；窄屏改为手动点输入框 */
@@ -2746,7 +3209,16 @@ function runCanvasDown(e,p,f){
           sx:p.x,sy:p.y,moved:false,undone:false};
         return;
       }
-      ui.sel={type:'sub',key:hitSubKey(wx,wy,m)||subKey(s)};renderInspector();draw();return;
+      /* 单击仍是选中单个子格；按住拖动则转成批量框选。
+         Ctrl / Shift 拖框可把新范围追加到已有批量选择：先存下原选择，
+         不能被下面的单格选中或框选预览覆盖掉。 */
+      const add=!!(e.ctrlKey||e.metaKey||e.shiftKey);
+      const baseSel=add&&ui.sel&&ui.sel.type==='submulti'
+        ?{keys:[...ui.sel.keys],overlapKeys:[...(ui.sel.overlapKeys||[])]}:null;
+      ui.sel={type:'sub',key:hitSubKey(wx,wy,m)||subKey(s)};
+      ui.drag={type:'submarquee',start:s,cur:s,sx:p.x,sy:p.y,
+        add,baseSel,moved:false,lastKey:null};
+      renderInspector();draw();return;
     }
     const room=ui.activeRoom&&find(m.rooms,ui.activeRoom),rt=e.altKey?'erase':ui.rtool;
     if(room&&room.locked&&['paint','rect','erase'].includes(rt)){toast('该房间已固定，灰盒只读');return;}
@@ -2853,10 +3325,24 @@ cv.addEventListener('pointermove',e=>{
     if(d.type==='text'){
       const t=find(M().texts,d.id);
       if(t){
-        if(Math.hypot(p.x-d.sx,p.y-d.sy)>2){
+        const dist=Math.hypot(p.x-d.sx,p.y-d.sy);
+        if(d.moved||dist>2){
           if(!d.moved){d.moved=true;ensureUndoLazy();}
-          t.x=d.wx+(p.x-d.sx)/f.cs;t.y=d.wy+(p.y-d.sy)/f.cs;
+          /* 按住 Shift 时把文本约束成只能水平或垂直移动。
+             用「相对上一帧的增量」累加而不是「起点 + 全量位移」，中途按下或松开 Shift 都不会跳位；
+             锁定轴在位移够看清方向时才确定，非锁定轴停在锁定那一刻的位置。 */
+          if(e.shiftKey){
+            if(!d.lockAxis&&dist>8){
+              d.lockAxis=Math.abs(p.x-d.sx)>=Math.abs(p.y-d.sy)?'x':'y';
+              d.lockBase={x:t.x,y:t.y};
+            }
+          }else{d.lockAxis=null;d.lockBase=null;}
+          const dx=(p.x-(d.lx??d.sx))/f.cs,dy=(p.y-(d.ly??d.sy))/f.cs;
+          if(!d.lockAxis){t.x+=dx;t.y+=dy;}
+          else if(d.lockAxis==='x'){t.x+=dx;t.y=d.lockBase.y;}
+          else{t.y+=dy;t.x=d.lockBase.x;}
         }
+        d.lx=p.x;d.ly=p.y;
         draw();return;
       }
     }
@@ -2884,6 +3370,21 @@ cv.addEventListener('pointermove',e=>{
     }
     if(d.type==='rect'||d.type==='marquee'){
       d.cur={x:c.x,y:c.y};draw();return;
+    }
+    if(d.type==='submarquee'){
+      const ns=subAt(p.x,p.y),k=ns.x+','+ns.y+':'+ns.i+','+ns.j;
+      d.cur=ns;
+      if(Math.hypot(p.x-d.sx,p.y-d.sy)>8)d.moved=true;
+      if(d.moved&&k!==d.lastKey){
+        d.lastKey=k;
+        const col=collectSubKeys(M(),d.start,ns,ui.activeRoom);
+        const bs=d.baseSel;
+        ui.sel={type:'submulti',
+          keys:bs?[...new Set([...bs.keys,...col.keys])]:col.keys,
+          overlapKeys:bs?[...new Set([...bs.overlapKeys,...col.overlapKeys])]:col.overlapKeys};
+        renderInspector();
+      }
+      draw();return;
     }
     if(d.type==='subrect'||d.type==='suberase'||d.type==='subpaint'){
       const ns=subAt(p.x,p.y),m=M();
@@ -2925,6 +3426,16 @@ function endDrag(){
       }else ui.sel=Object.assign({type:'multi'},found);
     }else if(!d.add)ui.sel=null;
     renderAll();return;
+  }
+  if(d.type==='submarquee'){
+    ui.drag=null;cv.classList.remove('panning');
+    if(!d.moved){draw();return;}   /* 轻点：保留按下时选中的单格 */
+    const col=collectSubKeys(M(),d.start,d.cur,ui.activeRoom);
+    const prev=d.add?d.baseSel:null;
+    const keys=prev?[...new Set([...prev.keys,...col.keys])]:col.keys;
+    const overlapKeys=prev?[...new Set([...prev.overlapKeys,...col.overlapKeys])]:col.overlapKeys;
+    ui.sel=(keys.length||overlapKeys.length)?{type:'submulti',keys,overlapKeys}:null;
+    renderInspector();draw();return;
   }
   if(d.type==='rect'){
     if(!ui.activeRoom)ensureRoom();
@@ -3611,6 +4122,9 @@ const HELP_SECTIONS=[
       </div></div>
       <div class="keygroup"><div class="keycat">绘制</div><div class="keyitems">
         <span><kbd>Shift</kbd>＋拖动 新建房间</span><span><kbd>Alt</kbd>＋拖动 擦除</span>
+        <span><kbd>Shift</kbd>＋拖动文本 水平 / 垂直锁定</span>
+        <span>房间模式 <kbd>拖框</kbd> 批量选子格</span>
+        <span><kbd>Ctrl / Shift</kbd>＋拖框 追加子格</span>
       </div></div>
       <div class="keygroup"><div class="keycat">编辑</div><div class="keyitems">
         <span><kbd>Ctrl+Z</kbd> 撤销</span><span><kbd>Ctrl+Shift+Z</kbd> / <kbd>Ctrl+Y</kbd> 重做</span><span><kbd>Delete</kbd> / <kbd>Backspace</kbd> 删除选中项</span><span><kbd>Esc</kbd> 取消选择 / 关弹窗</span><span><b>⧖ 历史</b> 查看并跳到任意一步</span>
@@ -3687,10 +4201,10 @@ const HELP_SECTIONS=[
     <p><b>门与装置的精确位置</b>：灰盒里会描出门或装置所在的格子，门画在对应墙边并带方向箭头，装置按类型显示各自符号（钥匙 ✦、按钮 ◉、拉杆 ⟊、开关 ⏻、能力 ★、道具 ◆）。用<b>选择</b>工具点门或装置即可选中，检查器会直接展开定位设置，按住标记拖动就能改位置并自动按当前细分吸附；门检查器可把门定到墙上某个子格，装置检查器可设子格 X / Y。用 8× 或 16× 能把位置定得很细，地图界面上的门与装置也会跟着移动。</p>
     <p><b>材质</b>（9 种）：实心 ▉、平台 ═、危险 ▲、水 ≈、梯子 ╫、出口 ⇥、道具 ◆、敌人 ●，以及单独放在下方的<b>自定义 ✎</b>。前 8 种颜色固定；自定义用色轮自由改色，每个已画子格固化自己当时的颜色，改色轮只影响之后新画的。</p>
     <p>色轮下方「<b>最近使用</b>」有 5 个色块，记录最近 5 个自定义颜色，点任意色块一键切回；还没用过时都显示默认灰蓝色。</p>
-    <p>房间模式工具（顺序：选择 / 画笔 / 矩形 / 擦除 / 文本 / 平移）：选择工具点子格可换材质或清除，画笔逐格填充，矩形一次填满范围，擦除清除材质，文本加房间专属标注，平移拖动视图。</p>
+    <p>房间模式工具（顺序：选择 / 画笔 / 矩形 / 擦除 / 文本 / 平移）：选择工具点子格可换材质或清除；<b>按住拖动框出一片区域即批量选中</b>，右栏可一次给整片换材质或全部清除，按住 <kbd>Ctrl</kbd> 或 <kbd>Shift</kbd> 再拖框可追加选择。选中的子格用与地图界面一致的青色外轮廓和淡填充，批量选区内部不会逐格描边；光标所在子格是同色更轻的一圈细框。画笔逐格填充，矩形一次填满范围，擦除沿轨迹清除，文本加房间专属标注，平移拖动视图。</p>
     <div class="help-note">所属房间被<b>固定</b>后，灰盒变为只读；左栏图层面板打开「灰盒预览」后，回到地图模式也能直接看到已画的内部结构。</div>`},
   {t:'文本框',h:`
-    <p>用地图或房间模式里的 <b>T 文本</b> 工具：点空白处<b>新建</b>，点已有文本框<b>打开编辑并选中</b>；按住文本框拖动即可移动。</p>
+    <p>用地图或房间模式里的 <b>T 文本</b> 工具：点空白处<b>新建</b>，点已有文本框<b>打开编辑并选中</b>；按住文本框拖动即可移动。拖动时按住 <kbd>Shift</kbd> 会锁定成<b>只能水平或只能垂直移动</b>，方向由拖动方向决定，画布上出现一条对齐辅助线；松开 <kbd>Shift</kbd> 随时恢复自由移动。</p>
     <p><b>检查器字段</b>：</p>
     <ul>
       <li><b>文本内容</b>：支持换行，画布按行绘制；重新点开时光标放在末尾，直接打字是追加而不是清空。</li>
@@ -3702,6 +4216,7 @@ const HELP_SECTIONS=[
       <li><b>固定 / 取消固定</b>、<b>删除文本</b>。</li>
     </ul>
     <p><b>默认值</b>：内容「文本」、白色 <span class="help-tag">#FFFFFF</span>、12px（与房间名同字号）、不加粗、轮廓大小 0、100% 不透明、不固定、黑色轮廓色。</p>
+    <p>检查器里的<b>数字字段</b>：点一下 ▴ / ▾ 加减一格，<b>按住上下拖动可连续调节</b>，按住不放会加速，鼠标停在上面滚轮也能调；键盘上下键照常可用，边界由字段本身限定。</p>
     <p><b>更多排版</b>：检查器底部的折叠区可设字体族、对齐、行距、自动换行宽度、背景底板与底板不透明度，还能勾选「锁定屏幕字号」让文字保持设定大小。</p>
     <p>地图文本属于整张地图；房间文本只在该房间的灰盒界面显示，删除房间时一起清掉。文本会一起导出到 JSON 和 PNG。</p>`},
   {t:'颜色与色轮',h:`
@@ -3722,10 +4237,10 @@ const HELP_SECTIONS=[
   {t:'文件与导出',h:`
     <p>顶部「<b>导出 ▾</b>」只管文件：两项直达 <b>导出为 PNG</b>（成图）、<b>导出为 JSON</b>（完整工程）；展开「<b>导出选项 ▸</b>」还可选 <b>SVG 矢量</b>、PNG 的 1×–4× 倍率、透明背景、文字转路径、仅当前房间、按区域分别出图（打包成一个 ZIP）、附带缩略图，也能导出精简工程 JSON。SVG 按房间、墙线、门、条件、装置、文本分层命名。</p>
     <p>「<b>分享 ▾</b>」是独立菜单：一键生成<b>只读分享链接</b>，别人打开即只读，点顶部横幅可另存为可编辑副本。</p>
-    <p><b>简洁模式</b>：左栏勾选后收起图层、小地图、历史与检查器高级字段，只留常用操作；界面偏好单独保存，完整工程与精简工程都可在导出里选。</p>
+    <p><b>简洁模式</b>：左栏勾选后收起图层、小地图、存档与检查器高级字段，只留常用操作；界面偏好单独保存，完整工程与精简工程都可在导出里选。</p>
     <p><b>文字转路径</b>：SVG 默认把文字转成矢量路径，换机器打开不会因为缺字体而字形漂移；取消勾选才保留可编辑文字。</p>
-    <p><b>自动快照</b>：编辑时会自动留版本，顶栏「⧖ 历史」可点任意一份恢复。</p>
-    <p><b>导入</b>：点顶部「导入」选之前导出的 JSON，可读回全部地图。</p>
+    <p><b>存档</b>：顶栏「<b>⧖ 存档</b>」上方输入名字点「保存」，就把<b>当前这一张地图</b>留成一份存档，不会把整个地图列表一起存进去。手动保存和自动快照分区列出，手动档固定在上，不会被自动版本挤下去；每份都能<b>重命名</b>或<b>删除</b>，点名称会<b>新建一张地图来回看</b>，当前正在画的图和其它地图都不会被覆盖。地图菜单里的「⧖ 从存档新建地图」打开的是同一个面板。</p>
+    <p><b>导入</b>：点顶部「导入」选之前导出的 JSON，会把里面的地图<b>新建</b>到地图列表，不覆盖当前地图；导入后可直接切回原来的图继续画。</p>
     <div class="help-note">以 <b>file://</b> 双击打开时，数据只保存在当前浏览器里；换浏览器、清缓存或换设备前，务必先导出 JSON 备份。分享链接随地图变长，大图建议仍用 JSON。</div>
     <p>顶栏「<b>↻ 重置</b>」在撤销 / 重做右边：点一下清空当前地图的全部内容并回到 1:1 视图；清空会进撤销栈，误按点旁边的「↶ 撤销」即可完整恢复。</p>`}
 ];
@@ -3779,22 +4294,41 @@ function renderHelp(){
 /* ---------- 事件绑定 ---------- */
 $('#undoBtn').onclick=undo;$('#redoBtn').onclick=redo;$('#resetBtn').onclick=resetCanvas;
 $('#simpleMode').onchange=e=>{P.prefs.simpleMode=e.target.checked;applySimpleMode();scheduleSave();};
+function openSavesPanel(){
+  $$('.menu').forEach(m=>m.classList.remove('show'));
+  const hb=$('#historyBtn'),anchor=getComputedStyle(hb).display==='none'?$('#mapsBtn'):hb;
+  const r=anchor.getBoundingClientRect(),menu=$('#historyMenu');
+  renderHistory();
+  menu.style.top=(r.bottom+4)+'px';
+  menu.classList.add('show');
+  /* 按面板实际宽度贴右对齐，窄屏也不会被内容撑出屏幕 */
+  const w=menu.getBoundingClientRect().width;
+  menu.style.left=Math.max(8,Math.min(r.left,window.innerWidth-w-8))+'px';
+}
 $('#historyBtn').onclick=e=>{
   e.stopPropagation();
-  $$('.menu').forEach(m=>{if(m.id!=='historyMenu')m.classList.remove('show');});
-  const r=$('#historyBtn').getBoundingClientRect(),menu=$('#historyMenu');
-  renderHistory();
-  menu.style.left=Math.min(r.left,window.innerWidth-236)+'px';menu.style.top=(r.bottom+4)+'px';
-  menu.classList.toggle('show');
+  const menu=$('#historyMenu');
+  if(menu.classList.contains('show')){closeMenus();return;}
+  openSavesPanel();
 };
 $('#historyMenu').addEventListener('click',e=>{
   const h=e.target.closest('[data-hist]'),r=e.target.closest('[data-redo]'),sp=e.target.closest('[data-snap]');
-  if(h){gotoHistory(+h.dataset.hist);renderHistory();}
+  const rn=e.target.closest('[data-snap-rename]'),dl=e.target.closest('[data-snap-del]');
+  if(sp){restoreSnapshot(sp.dataset.snap);closeMenus();}
+  else if(rn){
+    const row=rn.closest('.snap-row'),cur=row.querySelector('.snap-open span:last-of-type')?.textContent||'';
+    const n=prompt('存档名称：',cur);
+    if(n&&n.trim())renameSnapshot(rn.dataset.snapRename,n.trim(),()=>renderHistory());
+  }
+  else if(dl){
+    if(confirm('删除这份存档？当前地图不受影响。'))deleteSnapshot(dl.dataset.snapDel,()=>renderHistory());
+  }
+  else if(h){gotoHistory(+h.dataset.hist);renderHistory();}
   else if(r){gotoRedo(+r.dataset.redo);renderHistory();}
-  else if(sp){restoreSnapshot(sp.dataset.snap);closeMenus();}
 });
 function closeMenus(){
   $$('.menu').forEach(m=>m.classList.remove('show'));
+  closeCsel();
 }
 $('#mapsBtn').onclick=e=>{
   e.stopPropagation();
@@ -3821,6 +4355,7 @@ $('#mapsMenu').addEventListener('click',e=>{
   closeMenus();
   const act=b.dataset.act;
   if(b.dataset.map!==undefined){P.active=+b.dataset.map;ui.sel=null;ui.activeRoom=null;ui.mode='map';renderAll();fit();return;}
+  if(act==='snaps'){openSavesPanel();return;}
   if(act==='new'||act==='demo'){
     pushUndo();const m=act==='demo'?demoMap():blankMap('地图 '+(P.maps.length+1));
     P.maps.push(m);P.active=P.maps.length-1;ui.sel=null;ui.activeRoom=null;ui.mode='map';commit();fit();
@@ -3847,12 +4382,15 @@ $('#fileInput').onchange=e=>{
       let maps=Array.isArray(d)?d:(Array.isArray(d.maps)?d.maps:[d]);
       maps=maps.filter(x=>x&&typeof x==='object'&&('cells'in x||'rooms'in x)).map(normalizeMap);
       if(!maps.length)throw new Error('empty');
-      pushUndo();P.maps=maps;P.active=clamp(Number(d.active)||0,0,maps.length-1);
-      if(d.prefs){P.prefs=Object.assign(P.prefs,d.prefs);P.prefs.customMatRecent=normalizeRecent(P.prefs.customMatRecent);}
+      /* 导入一律新建地图，不覆盖当前正在画的图，也不动界面偏好 */
+      pushUndo('导入为新地图');
+      const start=P.maps.length;
+      P.maps.push(...maps);
+      P.active=start+clamp(Number(d.active)||0,0,maps.length-1);
       ui.sel=null;ui.activeRoom=null;ui.mode='map';ui.readonly=false;
       $('#shareBanner').classList.add('hidden');$('#shareBanner').classList.remove('show');
       try{history.replaceState(null,'',location.href.split('#')[0]);}catch(_){}
-      commit();fit();toast('导入成功，共 '+maps.length+' 张地图');
+      commit();fit();toast('已导入 '+maps.length+' 张地图（新建，未覆盖现有）');
     }catch(err){toast('无法识别该文件，请选择 白札Map 导出的 JSON');}
     e.target.value='';
   };
@@ -3942,6 +4480,8 @@ $('#subdivSeg').onclick=e=>{
   const b=e.target.closest('[data-n]');if(!b)return;
   const n=+b.dataset.n,m=M();if(m.subdiv===n)return;
   pushUndo();m.subdiv=n;/* m.sub 一个字不改：已画子格永远按自己绘制时的粒度与颜色显示 */
+  /* 批量选区里的键是按旧细分生成的，换档后会让批量改材质写出错位子格，直接清掉 */
+  if(ui.sel&&ui.sel.type==='submulti')ui.sel=null;
   commit();toast('细分改为 '+n+'×，已画灰盒原封不变');
 };
 $('#showLinks').onchange=e=>{P.prefs.showLinks=e.target.checked;draw();scheduleSave();};
@@ -4080,13 +4620,16 @@ applyShare();
 renderHelp();
 applySimpleMode();
 renderAll();
+enhanceAllSelects(document);
+enhanceNumberSteppers(document);
 initMinimapChrome();
 openIDB();
 /* 对外命名空间：供自动化验证与高级调用，不影响界面操作 */
 window.BaiZhaMap={
   version:SCHEMA_VERSION,
-  migrate,saveSnapshot,listSnapshots,restoreSnapshot,undoStats,
+  migrate,saveSnapshot,listSnapshots,restoreSnapshot,renameSnapshot,deleteSnapshot,undoStats,
   map:()=>M(),state:()=>JSON.parse(snap()),
+  selection:()=>ui.sel?JSON.parse(JSON.stringify(ui.sel)):null,
   renderCache:()=>({pending:drawPending,gridCached:!!gridCache,gridKey}),
   drawNow
 };
