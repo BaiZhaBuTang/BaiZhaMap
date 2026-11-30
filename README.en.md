@@ -66,6 +66,8 @@ No installation, no account, no network required. Everything stays in your own b
 ## Your first map
 
 1. Open the page and choose **Load demo map** from the top "Maps…" menu to see a finished example, or click **New** for a blank map
+
+   > The built-in demo is **污染源勘探图（示例）** (Pollution Source Survey): 15 rooms, 5 areas, 23 doors and 17 devices. Doors and devices are placed on exact 8× sub-cells inside each room grey-box, with plenty of labels. Feel free to edit it.
 2. Pick **▩ Paint** and drag on the grid to paint a room's cells
 3. Hold `Shift` while dragging to start another room; hold `Alt` to erase mistakes
 4. Use **╫ Door** on a shared wall between two rooms
