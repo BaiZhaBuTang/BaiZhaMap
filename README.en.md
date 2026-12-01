@@ -220,6 +220,7 @@ The wheel controls **colour only, never opacity**, which is why presets and cust
 - The top search box finds rooms, areas, doors, conditions, devices and text by name; clicking a result moves the view and selects it
 - The **minimap** shows the whole map and the current viewport. Click to jump, drag its title to move the window, and on desktop drag its bottom-right corner to resize it
 - The **layer panel** toggles room names, room borders, condition links, grid, text, area boxes, doors, devices, grey-box preview and the minimap, with all-on / all-off shortcuts
+- A hidden layer is neither drawn nor pickable on the canvas or in a room grey-box; selecting from a list/search or creating with its tool turns that layer back on automatically
 - **Simple mode** hides layers, the minimap, saves and advanced inspector fields
 
 ---

@@ -1318,6 +1318,27 @@ function closeZoomInput(ok){
 
 /* ---------- 扩展：图层、只读、内容包围盒 ---------- */
 function layerOn(k){return k==='showNames'||k==='showBorders'?P.prefs[k]!==false:P.prefs[k]!==false;}
+/* 关掉的图层里的对象，不允许在画布视图 / 房间灰盒里被点选或框选。
+   从右侧列表、全局搜索主动选中，或用对应工具新建时，自动把该图层重新打开，
+   避免留下「看不见却选中」的状态。房间、子格、开启条件没有独立图层，始终可选。 */
+const SEL_LAYER={text:'layerTexts',door:'layerDoors',key:'layerDevices',area:'layerAreas'};
+function selLayer(type){return SEL_LAYER[type]||null;}
+function selVisible(type){const k=selLayer(type);return !k||layerOn(k);}
+function revealLayer(type){
+  const k=selLayer(type);if(!k||layerOn(k))return false;
+  P.prefs[k]=true;renderLayers();scheduleSave();return true;
+}
+function pruneSelectionForLayers(){
+  const s=ui.sel;if(!s)return;
+  if(s.type==='multi'){
+    const f={type:'multi'},tmap={rooms:'room',doors:'door',keys:'key',texts:'text'};
+    let n=0;
+    for(const k of ['rooms','doors','keys','texts']){
+      f[k]=selVisible(tmap[k])?(s[k]||[]):[];n+=f[k].length;
+    }
+    ui.sel=n?f:null;
+  }else if(!selVisible(s.type))ui.sel=null;
+}
 function readonlyGuard(){if(ui.readonly){toast('只读分享视图，点顶部横幅另存为副本');return true;}return false;}
 function worldBounds(){
   const m=M(),b={minx:1e9,maxx:-1e9,miny:1e9,maxy:-1e9};
@@ -1340,7 +1361,7 @@ function setAllLayers(on){
   pushUndo();
   P.prefs.showLinks=on;P.prefs.showNames=on;P.prefs.showBorders=on;
   for(const k of LAYER_KEYS)P.prefs[k]=on;
-  renderLayers();draw();scheduleSave();toast(on?'已显示全部图层':'已隐藏全部图层');
+  pruneSelectionForLayers();renderAll();scheduleSave();toast(on?'已显示全部图层':'已隐藏全部图层');
 }
 function renderDeviceKinds(){
   const el=$('#deviceKindSel');if(!el)return;
@@ -1753,13 +1774,13 @@ function hitRoomMarker(px,py,f){
   const m=M(),rid=ui.activeRoom;if(!rid)return null;
   let best=null,bd=1e9;
   const rad=clamp(f.cs*.36,7,24);
-  for(const d of m.doors){
+  if(selVisible('door'))for(const d of m.doors){
     const a=m.cells[d.x+','+d.y],b=m.cells[(d.dir==='E'?d.x+1:d.x)+','+(d.dir==='S'?d.y+1:d.y)];
     if(a!==rid&&b!==rid)continue;
     const dc=doorCenter(d),q=f.toS(dc.x,dc.y),dist=Math.hypot(px-q.x,py-q.y);
     if(dist<rad&&dist<bd){bd=dist;best={type:'door',id:d.id};}
   }
-  for(const k of m.keys){
+  if(selVisible('key'))for(const k of m.keys){
     if(m.cells[k.x+','+k.y]!==rid)continue;
     const pt=deviceSubPoint(k),q=f.toS(pt?pt.fx:k.x+.5,pt?pt.fy:k.y+.5);
     const dist=Math.hypot(px-q.x,py-q.y);
@@ -1776,6 +1797,7 @@ function drawRoomMarkers(g,F){
   if(!rid||!find(m.rooms,rid))return;
   /* 门：找出与本房间相邻的那格，描出格子并画墙边色块与方向箭头 */
   for(const d of m.doors){
+    if(!selVisible('door'))break;
     const ax=d.x,ay=d.y,bx=d.dir==='E'?d.x+1:d.x,by=d.dir==='S'?d.y+1:d.y;
     const inA=m.cells[ax+','+ay]===rid,inB=m.cells[bx+','+by]===rid;
     if(!inA&&!inB)continue;
@@ -1809,6 +1831,7 @@ function drawRoomMarkers(g,F){
   }
   /* 装置：所在格子描边，符号画在精确子格点（没设就落在整格中心） */
   for(const k of m.keys){
+    if(!selVisible('key'))break;
     if(m.cells[k.x+','+k.y]!==rid)continue;
     const dk=deviceKind(k.kind),col=k.color||dk.color,pt=deviceSubPoint(k);
     const cp=F.toS(k.x,k.y);
@@ -1914,6 +1937,7 @@ function drawTexts(g,F,opt){
   }
 }
 function hitText(px,py,f){
+  if(!selVisible('text'))return null;
   const list=currentTexts(M());
   for(let i=list.length-1;i>=0;i--){
     const r=textRect(list[i],f,ctx);
@@ -3054,10 +3078,10 @@ function subLine(a,b){
 function subKey(s){return s.x+','+s.y+':'+s.i+','+s.j;}
 function hitTest(px,py){
   const m=M(),f=F(),cand=[];
-  const t=hitText(px,py,f);if(t)return {type:'text',id:t.id};
-  for(const d of m.doors){const c=doorCenter(d),p=f.toS(c.x,c.y),dist=Math.hypot(px-p.x,py-p.y);
+  if(selVisible('text')){const t=hitText(px,py,f);if(t)return {type:'text',id:t.id};}
+  if(selVisible('door'))for(const d of m.doors){const c=doorCenter(d),p=f.toS(c.x,c.y),dist=Math.hypot(px-p.x,py-p.y);
     if(dist<Math.max(11,f.cs*.36))cand.push({dist,sel:{type:'door',id:d.id}});}
-  for(const k of m.keys){const p=f.toS(k.x+.5,k.y+.5),dist=Math.hypot(px-p.x,py-p.y);
+  if(selVisible('key'))for(const k of m.keys){const p=f.toS(k.x+.5,k.y+.5),dist=Math.hypot(px-p.x,py-p.y);
     if(dist<Math.max(11,f.cs*.33))cand.push({dist,sel:{type:'key',id:k.id}});}
   if(cand.length)return cand.sort((a,b)=>a.dist-b.dist)[0].sel;
   const c=cellAt(px,py,f),rid=m.cells[c.x+','+c.y];
@@ -3134,6 +3158,7 @@ function handleTextTool(p,f){
   if(readonlyGuard())return;
   const m=M();
   if(ui.mode==='room'&&(!ui.activeRoom||!find(m.rooms,ui.activeRoom))){toast('请先在地图模式选中一个房间');return;}
+  revealLayer('text');
   const hit=hitText(p.x,p.y,f);
   if(hit){
     ui.sel={type:'text',id:hit.id};renderInspector();draw();focusTextEditor(false,hit.id);
@@ -3262,15 +3287,16 @@ function runCanvasDown(e,p,f){
     const m=M(),a=m.cells[edge.x+','+edge.y];
     const nk=edge.dir==='E'?(edge.x+1)+','+edge.y:edge.x+','+(edge.y+1);
     const b=m.cells[nk];
+    if(!a||!b||a===b){toast('门只能放在两个不同房间相邻的墙上');return;}
+    revealLayer('door');
     const ex=doorOn(m,edge.x,edge.y,edge.dir);
     if(ex){ui.sel={type:'door',id:ex.id};renderAll();return;}
-    if(!a||!b||a===b){toast('门只能放在两个不同房间相邻的墙上');return;}
     pushUndo();
     const d={id:uid(),x:edge.x,y:edge.y,dir:edge.dir,lockId:null,name:'门 '+m.seq.door++,sn:null,si:null,sj:null};
     m.doors.push(d);ui.sel={type:'door',id:d.id};commit();return;
   }
   if(tool==='key'){
-    const m=M();pushUndo();
+    const m=M();revealLayer('key');pushUndo();
     const k=newDevice();k.x=c.x;k.y=c.y;
     m.keys.push(k);ui.sel={type:'key',id:k.id};commit();return;
   }
@@ -3709,6 +3735,7 @@ function renderSearch(){
 }
 function pickSearch(i){
   const box=$('#searchResults'),it=box&&box._hits&&box._hits[i];if(!it)return;
+  revealLayer(it.type);
   if(ui.mode!=='map'){ui.mode='map';ui.sel=null;}
   focusWorld(it.x,it.y);
   ui.sel={type:it.type,id:it.id};
@@ -3853,9 +3880,9 @@ function collectInRect(m,a,b){
     const [x,y]=k.split(',').map(Number);
     if(x>=x0&&x<=x1&&y>=y0&&y<=y1)rooms.add(m.cells[k]);
   }
-  for(const d of m.doors){const c=doorCenter(d);if(c.x>=x0&&c.x<=x1+1&&c.y>=y0&&c.y<=y1+1)doors.push(d.id);}
-  for(const k of m.keys)if(k.x>=x0&&k.x<=x1&&k.y>=y0&&k.y<=y1)keys.push(k.id);
-  for(const t of m.texts)if(t.x>=x0&&t.x<=x1+1&&t.y>=y0&&t.y<=y1+1)texts.push(t.id);
+  if(selVisible('door'))for(const d of m.doors){const c=doorCenter(d);if(c.x>=x0&&c.x<=x1+1&&c.y>=y0&&c.y<=y1+1)doors.push(d.id);}
+  if(selVisible('key'))for(const k of m.keys)if(k.x>=x0&&k.x<=x1&&k.y>=y0&&k.y<=y1)keys.push(k.id);
+  if(selVisible('text'))for(const t of m.texts)if(t.x>=x0&&t.x<=x1+1&&t.y>=y0&&t.y<=y1+1)texts.push(t.id);
   return {rooms:[...rooms],doors,keys,texts};
 }
 
@@ -4209,7 +4236,7 @@ const HELP_SECTIONS=[
   {t:'视图与移动端',h:`
     <p><b>缩放与平移</b>：桌面用<b>滚轮</b>以光标为中心缩放（10%–1600%），<kbd>空格</kbd> / 中键 / 右键拖动平移，<kbd>F</kbd> 或状态栏「适应」把全部内容装进视图。手机与平板用<b>双指捏合 / 张开</b>缩放地图与房间界面，以两指中点为中心；单指照常绘制或平移，两种手势互不干扰。点状态栏中间的百分比可直接填倍率。</p>
     <p><b>快速定位</b>：顶栏搜索框按名字找房间、区域、门、开启条件、装置和文字，点结果直接把视角移过去并选中；画布右上角小地图显示整图与当前视口，点画面跳转、按住「小地图」标题拖动窗口，电脑端拖右下角还能改变窗口大小。</p>
-    <p><b>图层面板</b>：集中开关房间名称、房间边框、条件连线、网格、文本、区域框、门、装置、灰盒预览与小地图，还能一键全部显示或隐藏。</p>
+    <p><b>图层面板</b>：集中开关房间名称、房间边框、条件连线、网格、文本、区域框、门、装置、灰盒预览与小地图，还能一键全部显示或隐藏。关掉的图层在画布和房间灰盒里不再绘制，也不能被点选或框选；切换开关时会清掉该图层已选中的对象。从右侧列表、搜索里主动选中，或用对应工具新建时，该图层会自动重新打开。</p>
     <p><b>手机 / 平板</b>：左右栏变成抽屉，用顶部「☰ 工具」「检查器 ☰」展开，抽屉内部可上下滚动；色轮窗口窄屏自动居中，帮助菜单变成顶部横向可滑的标签条。</p>`},
   {t:'文件与导出',h:`
     <p>顶部「<b>导出 ▾</b>」只管文件：两项直达 <b>导出为 PNG</b>（成图）、<b>导出为 JSON</b>（完整工程）；展开「<b>导出选项 ▸</b>」还可选 <b>SVG 矢量</b>、PNG 的 1×–4× 倍率、透明背景、文字转路径、仅当前房间、按区域分别出图（打包成一个 ZIP）、附带缩略图，也能导出精简工程 JSON。SVG 按房间、墙线、门、条件、装置、文本分层命名。</p>
@@ -4476,10 +4503,10 @@ $('#resetDefaultColor').onclick=()=>{
   if(wheelPop)closeWheel(true);
   P.prefs.newRoomColor=null;renderDefaultColor();scheduleSave();toast('已恢复自动配色');
 };
-$('#addArea').onclick=()=>{pushUndo();const m=M(),a={id:uid(),name:'区域 '+m.seq.area++,color:AREA_COLORS[m.areas.length%AREA_COLORS.length],locked:false};m.areas.push(a);ui.sel={type:'area',id:a.id};commit();};
+$('#addArea').onclick=()=>{pushUndo();revealLayer('area');const m=M(),a={id:uid(),name:'区域 '+m.seq.area++,color:AREA_COLORS[m.areas.length%AREA_COLORS.length],locked:false};m.areas.push(a);ui.sel={type:'area',id:a.id};commit();};
 $('#addRoom').onclick=()=>{pushUndo();const m=M(),r=nextRoom(m);m.rooms.push(r);ui.activeRoom=r.id;ui.sel={type:'room',id:r.id};setTool('paint');commit();toast('已新建 '+r.name+'，在网格上拖动绘制');};
 $('#addLock').onclick=()=>{pushUndo();const m=M(),l={id:uid(),name:'开启条件 '+m.seq.lock++,color:LOCK_COLORS[m.locks.length%LOCK_COLORS.length],keyIds:[]};m.locks.push(l);ui.sel={type:'lock',id:l.id};commit();};
-$('#addKey').onclick=()=>{if(readonlyGuard())return;pushUndo();const m=M(),c=cellAt(W()/2,H()/2),k=newDevice();k.x=c.x;k.y=c.y;m.keys.push(k);ui.sel={type:'key',id:k.id};commit();};
+$('#addKey').onclick=()=>{if(readonlyGuard())return;revealLayer('key');pushUndo();const m=M(),c=cellAt(W()/2,H()/2),k=newDevice();k.x=c.x;k.y=c.y;m.keys.push(k);ui.sel={type:'key',id:k.id};commit();};
 function refreshSelClasses(){
   const s=ui.sel;
   const sets=[['#roomList','room','room'],['#areaList','area','area'],['#lockList','lock','lock'],['#keyList','key','key']];
@@ -4491,6 +4518,7 @@ function refreshSelClasses(){
 function listSel(sel,type,idKey){
   $(sel).addEventListener('click',e=>{
     const it=e.target.closest('[data-'+idKey+']');if(!it)return;
+    revealLayer(type);
     ui.sel={type,id:it.dataset[idKey]};
     if(type==='room')ui.activeRoom=it.dataset[idKey];
     if(type==='key'){const k=find(M().keys,it.dataset[idKey]);if(k)focusWorld(k.x+.5,k.y+.5);}
@@ -4538,7 +4566,7 @@ document.addEventListener('keyup',e=>{if(e.key===' '){ui.space=false;updateStatu
 /* ---------- 扩展：图层、搜索、小地图、导出面板、分享 ---------- */
 for(const k of LAYER_KEYS){
   const el=$('#'+k);if(!el)continue;
-  el.addEventListener('change',e=>{P.prefs[k]=e.target.checked;draw();scheduleSave();});
+  el.addEventListener('change',e=>{P.prefs[k]=e.target.checked;pruneSelectionForLayers();renderAll();scheduleSave();});
 }
 $('#layerAllOn').onclick=()=>setAllLayers(true);
 $('#layerAllOff').onclick=()=>setAllLayers(false);
