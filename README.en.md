@@ -65,6 +65,8 @@ No installation, no account, no network required. Everything stays in your own b
 
 ## Your first map
 
+![The "Maps…" menu with new, load demo, import, new-from-save and the map list](images/11-first-map.png)
+
 1. Open the page and choose **Load demo map** from the top "Maps…" menu to see a finished example, or click **New** for a blank map
 
    > The built-in demo is **污染源勘探图（示例）** (Pollution Source Survey): 15 rooms, 5 areas, 23 doors and 17 devices. Doors and devices are placed on exact 8× sub-cells inside each room grey-box, with plenty of labels. Feel free to edit it.
@@ -82,18 +84,35 @@ Tip: letter shortcuts step aside whenever an input has focus, so typing is never
 
 ## Tools and shortcuts
 
-Map mode has 8 tools, room mode has 6. Both share the same letter keys.
+Map mode has 8 tools and room mode has 6. The toolbar order is: Select, Paint, Rect, Erase, Text, Pan, Door, Device (room mode stops at Pan).
+
+![The eight map-mode tools with desktop number badges, followed by the area list](images/12-tools.png)
+
+**Number keys**: press `1` for the first tool, `2` for the second, up to `8` in map mode or `6` in room mode. Each tool button shows its number in the top-right corner. Letter keys still map to tool names, so they are unaffected by the toolbar order.
+
+Number badges are **desktop only**: phones and tablets have no physical keyboard, so the tool buttons do not show them — just tap a tool.
 
 | Key | Map mode | Room mode |
+| --- | --- | --- |
+| `1` | Select | Select |
+| `2` | Paint | Paint |
+| `3` | Rect | Rect |
+| `4` | Erase | Erase |
+| `5` | Text | Text |
+| `6` | Pan | Pan |
+| `7` | Door | Not available |
+| `8` | Device | Not available |
+
+| Letter | Map mode | Room mode |
 | --- | --- | --- |
 | `V` | Select | Select |
 | `B` | Paint | Paint |
 | `R` | Rect | Rect |
 | `E` | Erase | Erase |
-| `D` | Door | Not available |
-| `K` | Device | Not available |
 | `T` | Text | Text |
 | `H` | Pan | Pan |
+| `D` | Door | Not available |
+| `K` | Device | Not available |
 
 | Action | Result |
 | --- | --- |
@@ -116,6 +135,8 @@ The full table lives in **Help → Shortcuts** inside the app and is searchable 
 
 Click a room in the left list or directly on the canvas to select it.
 
+![Inspector field search: typing "colour" leaves only the matching fields](images/13-inspector-search.png)
+
 - **Name**: edit it, the list and canvas update together
 - **Colour**: click the swatch to open the wheel, changes preview live
 - **Area**: assign it with a dropdown
@@ -124,6 +145,8 @@ Click a room in the left list or directly on the canvas to select it.
 - The footer shows how many cells the room has and how many doors connect to it
 
 **Areas** group rooms together. Selecting an area draws one dashed box around the combined bounds of all its rooms. The inspector lists its rooms, lets you jump to one, add another room from a dropdown, or remove one with ✕.
+
+![Area inspector with its combined dashed outline, room list and "Add room" dropdown](images/14-area-inspector.png)
 
 **Initial background colour for new rooms** in the left panel applies to every room you create afterwards; "Restore auto colours" returns to cycling the presets. Existing rooms can still be recoloured individually.
 
@@ -145,6 +168,8 @@ A **door** can be one-way, and can point to an unlock condition. Conditions supp
 
 All three are cross-linked: a device inspector lists the doors it opens, a door inspector lists its devices, and a condition inspector lists its links. Clicking a name moves the view to that door or device; clicking a condition or device in the right panel jumps too.
 
+![A door inspector's precise position section: subdivision, wall subcell and snapping](images/19-door-position.png)
+
 Doors and devices can also be positioned precisely on a subcell in the grey-box, as described below.
 
 ---
@@ -161,7 +186,7 @@ Select a room and click **Enter room grey-box**, or switch to **Room** in the le
 
 **Batch selection**: drag a box with the Select tool to pick a region of subcells. The right panel shows how many are selected and their material counts, then applies one material or clears the whole region in a single click. Hold `Ctrl` or `Shift` while dragging another box to add to the selection, or press `Esc` to cancel. Only the outer contour is drawn in cyan, with no per-cell outlines; the hovered subcell gets a lighter frame in the same colour.
 
-**Precise door and device positions**: the grey-box draws door wall edges and device symbols. Select one with the Select tool to expand its positioning fields, then drag it to another subcell where it snaps automatically; you can also set subdivision, wall subcell index, or click "snap to wall centre". The map view follows the change.
+**Precise door and device positions**: the grey-box draws door wall edges and device symbols. Select one with the Select tool to expand its positioning fields, then drag it to another subcell where it snaps automatically; you can also set subdivision, wall subcell index, or click "snap to wall centre". The map view follows the change. In the grey-box a door is drawn at the size of its positioning subdivision (an 8× door occupies one eighth of a cell), while in the map view it stays large enough to click without zooming in — its position still follows the exact subcell. The wall line stays continuous with the door drawn on top of it, so moving a door never leaves a gap in the room border.
 
 Back in map mode, enable **grey-box preview** in the layer panel to see interiors without switching views.
 
@@ -214,6 +239,8 @@ The wheel controls **colour only, never opacity**, which is why presets and cust
 
 ![Global search results and the minimap in the top-right](images/09-search.png)
 
+![Layer panel with ten visibility toggles, all-on / all-off and simple mode](images/15-layers.png)
+
 - Zoom range **10% to 1600%**. The bottom status bar has `− / percentage / + / fit`; clicking the percentage opens an input for an exact value, and the step size adapts to the current zoom
 - The wheel zooms around the cursor; Space, middle button, or right button drag pans; `F` fits everything
 - On phones and tablets, **pinch or spread with two fingers** to zoom around their midpoint, while one finger still draws or pans
@@ -230,6 +257,8 @@ The wheel controls **colour only, never opacity**, which is why presets and cust
 Rooms, areas and text can be locked. Name, colour, position and delete become disabled, and a locked room's grey-box turns read-only; the inspector shows a "locked" badge. `Ctrl+D` toggles it, and batch selections work too.
 
 The top bar's "↶" and "↷" undo and redo. The neighbouring "↻ Reset" clears the current map and returns to a 1:1 view in one click, **and is undoable**, so an accidental press is harmless.
+
+![Undo history in the lower half of the saves panel; click any step to jump back](images/16-history.png)
 
 ---
 
@@ -262,6 +291,8 @@ SVG uses named layer groups for rooms, walls, doors, conditions, devices and tex
 
 **Share ▾** is a separate menu that generates a **read-only share link**. Visitors get a read-only view and can save an editable copy from the top banner. The link contains the full map data, so large maps produce long links; prefer JSON for those.
 
+![The share menu generating a read-only link for visitors](images/17-share.png)
+
 `Ctrl+S` (JSON) and `Ctrl+E` (PNG) also work directly.
 
 ---
@@ -279,6 +310,8 @@ The shortcut table is grouped into tools, view, drawing, editing, locking and fi
 ## Phones and tablets
 
 ![Mobile layout with side drawers and two-finger zoom](images/10-mobile.png)
+
+![The "☰ Tools" drawer on a phone, with no number badges on the tool buttons](images/18-mobile-tools.png)
 
 - Side panels become drawers, opened with "☰ Tools" and "Inspector ☰" in the top bar, and scroll internally
 - **Pinch or spread with two fingers** zooms both map and room views. One finger still draws or pans, and the first finger never accidentally paints a cell when the second lands

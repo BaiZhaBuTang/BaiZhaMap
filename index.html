@@ -104,14 +104,23 @@ hr{border:0;border-top:1px solid var(--line);margin:6px 0}
 .section h3 .plus{margin-left:auto;width:24px;height:22px;padding:0;font-size:15px;line-height:1}
 .count{color:var(--muted);font-weight:400}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.tool{display:flex;align-items:center;gap:7px;padding:6px 7px;justify-content:flex-start;font-size:12px;line-height:20px}
+.tool{position:relative;display:flex;align-items:center;gap:7px;padding:6px 16px 6px 7px;justify-content:flex-start;font-size:12px;line-height:20px}
+/* 工具按钮的悬停与选中都用同一套金色系，不会和全局蓝灰 hover 撞成「两个选中」 */
+.tool:hover{background:#2a261c;border-color:#54492e}
+.tool.on:hover{background:#403923;border-color:var(--accent)}
 /* 所有工具图标用同一尺寸的固定盒子居中，字形基线差异不会再让图标上下歪斜，
    图标盒中线也与右侧文字行中线严格齐平 */
 .tool span{display:grid;place-items:center;flex:none;width:20px;height:20px;box-sizing:border-box;
   font-size:16px;line-height:1;text-align:center;color:var(--accent)}
-.tool.on span{color:var(--accent)}
 .tool[data-tool="key"] span{font-size:20px}
 .tool.on span{color:var(--accent)}
+/* 数字键角标：右上角极淡的小上标，脱离 flex 流、无边框无底色。
+   不再是一排像独立按钮的小方块，也不占文字行、不挤压图标与标签。 */
+.tool .tnum{position:absolute;right:5px;top:3px;
+  min-width:9px;box-sizing:border-box;pointer-events:none;
+  color:var(--muted);opacity:.42;
+  font:9px/1 ui-monospace,SFMono-Regular,Consolas,monospace;text-align:center}
+.tool.on .tnum{color:var(--accent);opacity:.8}
 .modebar{display:flex;gap:5px}
 .modebar button{flex:1;font-size:12px}
 .list{display:flex;flex-direction:column;gap:3px;max-height:190px;overflow-y:auto}
@@ -407,6 +416,9 @@ body.simple #secOpts hr{display:none}
   .mm-resize{display:none}
   #shareBanner{top:52px!important;font-size:11px}
   #exportPanel{position:static;width:100%;max-width:100%;padding:9px 2px 4px}
+  /* 手机 / 平板没有物理键盘：不显示数字快捷键角标，也不为它留空白 */
+  .tool{padding:6px 7px!important}
+  .tool .tnum{display:none!important}
 }
 
 
@@ -699,11 +711,12 @@ const AREA_COLORS=['#4a8f88','#7f6aa8','#a67a4e','#5f7aa8','#9a6270','#6a8f5c'];
 const LOCK_COLORS=['#e05c5c','#5aa9e6','#e0b34a','#8ddc72','#c686e0','#f08a4b'];
 /* 工具面板里「装置」按钮的总图标；画布里的六种装置各用 DEVICE_KINDS 自己的符号 */
 const DEVICE_TOOL_GLYPH='◈',DEVICE_GLYPH=DEVICE_TOOL_GLYPH;
+/* 数组顺序 = 工具条顺序 = 数字键顺序；文本 / 平移排在门 / 装置之前 */
 const MAP_TOOLS=[
   {id:'select',icon:'➤',label:'选择'},{id:'paint',icon:'▩',label:'画笔'},
   {id:'rect',icon:'▭',label:'矩形'},{id:'erase',icon:'◌',label:'擦除'},
-  {id:'door',icon:'╫',label:'门'},{id:'key',icon:DEVICE_TOOL_GLYPH,label:'装置'},
-  {id:'text',icon:'T',label:'文本'},{id:'pan',icon:'✥',label:'平移'}
+  {id:'text',icon:'T',label:'文本'},{id:'pan',icon:'✥',label:'平移'},
+  {id:'door',icon:'╫',label:'门'},{id:'key',icon:DEVICE_TOOL_GLYPH,label:'装置'}
 ];
 const ROOM_TOOLS=[
   {id:'select',icon:'➤',label:'选择'},{id:'paint',icon:'▩',label:'画笔'},
@@ -1461,6 +1474,28 @@ function doorCenter(d){
   const t=(d.sn&&d.sj!=null)?(d.sj+.5)/d.sn:.5;
   return d.dir==='E'?{x:d.x+1,y:d.y+t}:{x:d.x+t,y:d.y+1};
 }
+/* 门体尺寸分两套：
+   地图界面 —— 门是连通信息，主要用来点选，保持一格内足够大的可读尺寸，
+     不随灰盒定位细分缩小；同一条墙上多扇门时按数量均分沿墙长度，避免互相盖住。
+     位置仍由 doorCenter 落在精确子格上。
+   房间灰盒 —— 严格按定位细分显示对应子格大小，8× 的门只占 1/8 格。
+   along = 沿墙方向长度，thick = 穿墙方向厚度，bw/bh 是屏幕像素宽高。 */
+function doorSize(d,F){
+  const c=F.cs,n=+d.sn||0;
+  if(ui.mode==='map'){
+    const same=M().doors.filter(q=>q.x===d.x&&q.y===d.y&&q.dir===d.dir).length||1;
+    const along=Math.max(4,Math.min(c*.58,c/same*.78));
+    const thick=Math.max(3,Math.min(c*.26,along*.8));
+    return d.dir==='E'?{bw:thick,bh:along,along,thick}:{bw:along,bh:thick,along,thick};
+  }
+  if(n>1){
+    const along=Math.max(c/n,2.5);
+    const thick=Math.max(Math.min(c*.26,along*1.6),2.5);
+    return d.dir==='E'?{bw:thick,bh:along,along,thick}:{bw:along,bh:thick,along,thick};
+  }
+  const w=c*.26,h=c*.58;
+  return d.dir==='E'?{bw:w,bh:h,along:h,thick:w}:{bw:h,bh:w,along:h,thick:w};
+}
 function drawWall(g,F,x,y,dir,tint,strong){
   const p=F.toS(x,y),c=F.cs,ins=clamp(c*.035,.1,1);
   /* 墙线取房间色的提亮版（棕→橙、蓝→亮蓝），粗细与透明度都随格子尺寸等比变化；
@@ -1479,31 +1514,32 @@ function drawDoor(g,F,d){
   const color=doorCondColor(d,m);
   const dc=doorCenter(d),p=F.toS(dc.x,dc.y),c=F.cs,cx=p.x,cy=p.y;
   /* 门体完全按格子等比，且没有黑色底垫 / 黑色描边 / 深色门缝：
-     任何缩放范围下门都是一块干净的纯色，不再出现黑框随倍率变动 */
-  const w=c*.26,h=c*.58;
-  const bw=d.dir==='E'?w:h,bh=d.dir==='E'?h:w;
-  const seam=Math.min(2,bw*.22);
+     任何缩放范围下门都是一块干净的纯色，不再出现黑框随倍率变动。
+     地图界面保持易点尺寸，房间灰盒里才缩到对应的一个子格大小。 */
+  const {bw,bh}=doorSize(d,F);
+  const small=Math.min(bw,bh);
+  const seam=Math.min(2,bw*.22,bh*.22);
   g.fillStyle=color;
   roundRect(g,cx-bw/2,cy-bh/2,bw,bh,Math.min(3,bw/3));g.fill();
-  if(c>=9){/* 门缝用浅色高光，不引入任何近黑像素 */}
+  if(small>=4){/* 门缝用浅色高光，不引入任何近黑像素 */}
     g.fillStyle='rgba(255,255,255,.30)';
     if(d.dir==='E')g.fillRect(cx-seam/2,cy-bh/2+seam,seam,Math.max(0,bh-seam*2));
     else g.fillRect(cx-bw/2+seam,cy-seam/2,Math.max(0,bw-seam*2),seam);
-  if(l&&c>=8){
-    const rr=c*.10;
+  if(l&&small>=8){
+    const rr=small*.18;
     g.beginPath();g.arc(cx,cy-bh/2-rr*1.5,rr,0,Math.PI*2);
     g.fillStyle=l.color;g.fill();
   }
-  if(d.oneway&&c>=14){
+  if(d.oneway&&small>=12){
     const back=d.oneway==='back',e=d.dir==='E';
-    const ax=e?(back?-1:1):0,ay=e?0:(back?-1:1),sz=c*.13;
+    const ax=e?(back?-1:1):0,ay=e?0:(back?-1:1),sz=small*.35;
     g.fillStyle='rgba(255,255,255,.9)';g.beginPath();
     if(e){g.moveTo(cx+ax*sz*.7,cy);g.lineTo(cx-ax*sz*.7,cy-sz*.6);g.lineTo(cx-ax*sz*.7,cy+sz*.6);}
     else{g.moveTo(cx,cy+ay*sz*.7);g.lineTo(cx-sz*.6,cy-ay*sz*.7);g.lineTo(cx+sz*.6,cy-ay*sz*.7);}
     g.closePath();g.fill();
   }
   if((ui.sel&&ui.sel.type==='door'&&ui.sel.id===d.id)||(ui.sel&&ui.sel.type==='multi'&&(ui.sel.doors||[]).includes(d.id))){
-    const off=clamp(c*.12,.3,3),dash=clamp(c*.1,.3,3);
+    const off=clamp(small*.12,.3,3),dash=clamp(small*.1,.3,3);
     g.strokeStyle='#fff';g.lineWidth=clamp(c*.05,.4,2);g.setLineDash([dash,dash]);
     g.strokeRect(cx-bw/2-off,cy-bh/2-off,bw+off*2,bh+off*2);g.setLineDash([]);
   }
@@ -1552,7 +1588,9 @@ function drawMap(g,F,opt){
      文本 drawTexts 在更后面，所以边框仍低于文本 */
   if(opt.svg&&g.beginGroup)g.beginGroup('walls');
   const showBorders=P.prefs.showBorders!==false;
-  const strongEdges=[];
+  /* 墙线与门分开收集：门所在的边照样画满墙线，最后再把门盖在墙线上。
+     以前遇到门就整条边跳过墙线，门按子格移走后，墙的其余部分就成了空白缺口。 */
+  const normalWalls=[],strongWalls=[],doorList=[];
   for(const k in m.cells){
     const [x,y]=k.split(',').map(Number);if(!visible(F,x,y))continue;
     const rid=m.cells[k],roomObj=find(m.rooms,rid);
@@ -1567,23 +1605,19 @@ function drawMap(g,F,opt){
     ];
     for(const e of dirs){
       if(m.cells[e.nx+','+e.ny]===rid)continue;
+      if(showBorders){
+        const w={x,y,dir:e.d,tint:wallTint};
+        (strong?strongWalls:normalWalls).push(w);
+      }
       const d=doorOn(m,e.dx,e.dy,e.can);
-      if(d){
-        if(e.can===e.d||((e.d==='E'||e.d==='S'))){
-          if(!layerOn('layerDoors'))continue;
-          if(strong)strongEdges.push({t:'door',d}); else drawDoor(g,F,d);
-        }
-      }
-      else if(showBorders){
-        if(strong)strongEdges.push({t:'wall',x,y,dir:e.d,tint:wallTint});
-        else drawWall(g,F,x,y,e.d,wallTint,false);
-      }
+      if(d&&(e.can===e.d||e.d==='E'||e.d==='S')&&layerOn('layerDoors')
+         &&!doorList.some(q=>q.d===d))doorList.push({d,strong});
     }
   }
-  for(const q of strongEdges){
-    if(q.t==='wall')drawWall(g,F,q.x,q.y,q.dir,q.tint,true);
-    else if(layerOn('layerDoors'))drawDoor(g,F,q.d);
-  }
+  for(const q of normalWalls)drawWall(g,F,q.x,q.y,q.dir,q.tint,false);
+  for(const q of strongWalls)drawWall(g,F,q.x,q.y,q.dir,q.tint,true);
+  /* 门在全部墙线之上：只盖住自己那个子格的一小段，墙的其余部分保持连续 */
+  for(const q of doorList)drawDoor(g,F,q.d);
   /* 开启条件与装置连线 */
   if(opt.svg&&g.beginGroup)g.beginGroup('conditions');
   if(P.prefs.showLinks){
@@ -1773,10 +1807,10 @@ function drawRoom(g,F,opt){
 function hitRoomMarker(px,py,f){
   const m=M(),rid=ui.activeRoom;if(!rid)return null;
   let best=null,bd=1e9;
-  const rad=clamp(f.cs*.36,7,24);
   if(selVisible('door'))for(const d of m.doors){
     const a=m.cells[d.x+','+d.y],b=m.cells[(d.dir==='E'?d.x+1:d.x)+','+(d.dir==='S'?d.y+1:d.y)];
     if(a!==rid&&b!==rid)continue;
+    const sz=doorSize(d,f),rad=clamp(Math.max(sz.bw,sz.bh)*.65,9,f.cs*.36);
     const dc=doorCenter(d),q=f.toS(dc.x,dc.y),dist=Math.hypot(px-q.x,py-q.y);
     if(dist<rad&&dist<bd){bd=dist;best={type:'door',id:d.id};}
   }
@@ -1784,6 +1818,7 @@ function hitRoomMarker(px,py,f){
     if(m.cells[k.x+','+k.y]!==rid)continue;
     const pt=deviceSubPoint(k),q=f.toS(pt?pt.fx:k.x+.5,pt?pt.fy:k.y+.5);
     const dist=Math.hypot(px-q.x,py-q.y);
+    const rad=clamp(f.cs*.36,7,24);
     if(dist<rad&&dist<bd){bd=dist;best={type:'key',id:k.id};}
   }
   return best;
@@ -1808,21 +1843,21 @@ function drawRoomMarkers(g,F){
     g.setLineDash([clamp(c*.2,2,7),clamp(c*.13,1.5,5)]);
     g.strokeRect(p.x+2,p.y+2,c-4,c-4);g.setLineDash([]);
     const dc=doorCenter(d),q=F.toS(dc.x,dc.y),cx=q.x,cy=q.y;
+    /* 与地图界面用同一套尺寸：设了 8× 定位的门只占 1/8 格，
+       不再在灰盒里画一条横跨大半格的大色块 */
+    const {bw,bh,along}=doorSize(d,F),small=Math.min(bw,bh);
+    g.fillStyle=col;roundRect(g,cx-bw/2,cy-bh/2,bw,bh,Math.min(3,small/3));g.fill();
     if(d.sn){
-      const ss=c/d.sn;
-      g.fillStyle=hexA(col,.28);g.fillRect(cx-ss/2,cy-ss/2,Math.max(1,ss),Math.max(1,ss));
-      g.strokeStyle=col;g.lineWidth=clamp(ss*.18,.5,2);
-      g.strokeRect(cx-ss/2,cy-ss/2,Math.max(1,ss),Math.max(1,ss));
+      g.strokeStyle=hexA(col,.95);g.lineWidth=clamp(along*.12,.5,2);
+      g.strokeRect(cx-bw/2,cy-bh/2,bw,bh);
     }
-    const bw=d.dir==='E'?c*.2:c*.46,bh=d.dir==='E'?c*.46:c*.2;
-    g.fillStyle=col;roundRect(g,cx-bw/2,cy-bh/2,bw,bh,Math.min(3,bw/3));g.fill();
     if(ui.sel&&ui.sel.type==='door'&&ui.sel.id===d.id){
       g.strokeStyle='#ffffff';g.lineWidth=clamp(c*.06,.8,2.4);
       g.setLineDash([clamp(c*.18,2,6),clamp(c*.12,1.5,4)]);
-      g.beginPath();g.arc(cx,cy,clamp(c*.34,8,26),0,Math.PI*2);g.stroke();g.setLineDash([]);
+      g.beginPath();g.arc(cx,cy,clamp(Math.max(bw,bh)*.65,7,26),0,Math.PI*2);g.stroke();g.setLineDash([]);
     }
-    if(c>=16){
-      const back=d.oneway==='back',e=d.dir==='E',sz=c*.12;
+    if(small>=12){
+      const back=d.oneway==='back',e=d.dir==='E',sz=small*.35;
       g.fillStyle='rgba(13,16,22,.85)';g.font=`${Math.round(sz*1.5)}px sans-serif`;
       g.textAlign='center';g.textBaseline='middle';
       g.fillText(e?(back?'‹':'›'):(back?'⌃':'⌄'),cx,cy);
@@ -2138,7 +2173,7 @@ function openWheel(anchor,hex,onChange,onCancel,opts){
 }
 
 /* ---------- 界面渲染 ---------- */
-function toolHTML(list,cur){return list.map(t=>`<button class="tool ${cur===t.id?'on':''}" data-tool="${t.id}" aria-label="${t.label}" aria-pressed="${cur===t.id}"><span>${t.icon}</span>${t.label}</button>`).join('');}
+function toolHTML(list,cur){return list.map((t,i)=>`<button class="tool ${cur===t.id?'on':''}" data-tool="${t.id}" aria-label="${t.label}" aria-pressed="${cur===t.id}" title="快捷键 ${i+1}"><span>${t.icon}</span>${t.label}<kbd class="tnum" aria-hidden="true">${i+1}</kbd></button>`).join('');}
 function renderTools(){
   $('#mapTools').innerHTML=toolHTML(MAP_TOOLS,ui.tool);
   $('#roomTools').innerHTML=toolHTML(ROOM_TOOLS,ui.rtool);
@@ -3080,7 +3115,10 @@ function hitTest(px,py){
   const m=M(),f=F(),cand=[];
   if(selVisible('text')){const t=hitText(px,py,f);if(t)return {type:'text',id:t.id};}
   if(selVisible('door'))for(const d of m.doors){const c=doorCenter(d),p=f.toS(c.x,c.y),dist=Math.hypot(px-p.x,py-p.y);
-    if(dist<Math.max(11,f.cs*.36))cand.push({dist,sel:{type:'door',id:d.id}});}
+    const sz=doorSize(d,f);
+    /* 低倍率下也保证至少 12px 可点范围，不必先放大视图才能选中门 */
+    const rad=Math.max(12,Math.min(f.cs*.36,Math.max(sz.bw,sz.bh)*.6));
+    if(dist<rad)cand.push({dist,sel:{type:'door',id:d.id}});}
   if(selVisible('key'))for(const k of m.keys){const p=f.toS(k.x+.5,k.y+.5),dist=Math.hypot(px-p.x,py-p.y);
     if(dist<Math.max(11,f.cs*.33))cand.push({dist,sel:{type:'key',id:k.id}});}
   if(cand.length)return cand.sort((a,b)=>a.dist-b.dist)[0].sel;
@@ -4111,15 +4149,17 @@ function multiObjects(){
 /* ---------- 菜单式帮助 ---------- */
 const HELP_SECTIONS=[
   {t:'快捷键',h:`
-    <p>输入框获得焦点时，字母快捷键自动让位，不会打断打字。下方可按按键或说明搜索。</p>
+    <p>输入框获得焦点时，字母与数字快捷键都会让位，不会打断打字。下方可按按键或说明搜索。</p>
     <input type="text" class="keysearch" id="keySearch" placeholder="搜索快捷键，例如 Ctrl、缩放、门…" autocomplete="off">
     <div class="keytable" id="keyTable">
       <div class="keygroup"><div class="keycat">工具</div><div class="keyitems">
         <span><kbd>V</kbd> 选择</span><span><kbd>B</kbd> 画笔</span><span><kbd>R</kbd> 矩形</span><span><kbd>E</kbd> 擦除</span>
-        <span><kbd>D</kbd> 门</span><span><kbd>K</kbd> 装置</span><span><kbd>T</kbd> 文本</span><span><kbd>H</kbd> 平移</span>
+        <span><kbd>T</kbd> 文本</span><span><kbd>H</kbd> 平移</span><span><kbd>D</kbd> 门</span><span><kbd>K</kbd> 装置</span>
+        <span><kbd>1</kbd>–<kbd>8</kbd> 按工具条顺序切换（桌面端按钮右上角标有数字）</span>
       </div></div>
       <div class="keygroup"><div class="keycat">房间模式<small>同一套字母键</small></div><div class="keyitems">
         <span><kbd>V</kbd> 选择</span><span><kbd>B</kbd> 画笔</span><span><kbd>R</kbd> 矩形</span><span><kbd>E</kbd> 擦除</span><span><kbd>T</kbd> 文本</span><span><kbd>H</kbd> 平移</span>
+        <span><kbd>1</kbd>–<kbd>6</kbd> 按工具条顺序切换</span>
       </div></div>
       <div class="keygroup"><div class="keycat">视图</div><div class="keyitems">
         <span><kbd>滚轮</kbd> 缩放</span><span><kbd>空格 / 中键 / 右键拖动</kbd> 平移</span><span><kbd>F</kbd> 适应视图</span><span>手机<b>双指</b>缩放</span>
@@ -4202,7 +4242,7 @@ const HELP_SECTIONS=[
   {t:'房间灰盒',h:`
     <p>灰盒用来在一个房间内部勾平台、危险区、梯子等结构。选中房间后点检查器「▦ 进入房间灰盒」切换；点「地图」返回。</p>
     <p><b>细分</b>：<b>1× / 2× / 4× / 8× / 16×</b>，表示每个地图格被切成几行几列。切换细分时已画好的灰盒原封不变，仍按原来的大小和位置显示，可用 <kbd>Ctrl+Z</kbd> 撤销。</p>
-    <p><b>门与装置的精确位置</b>：灰盒里会描出门或装置所在的格子，门画在对应墙边并带方向箭头，装置按类型显示各自符号（钥匙 ✦、按钮 ◉、拉杆 ⟊、开关 ⏻、能力 ★、道具 ◆）。用<b>选择</b>工具点门或装置即可选中，检查器会直接展开定位设置，按住标记拖动就能改位置并自动按当前细分吸附；门检查器可把门定到墙上某个子格，装置检查器可设子格 X / Y。用 8× 或 16× 能把位置定得很细，地图界面上的门与装置也会跟着移动。</p>
+    <p><b>门与装置的精确位置</b>：灰盒里会描出门或装置所在的格子，门画在对应墙边并带方向箭头，装置按类型显示各自符号（钥匙 ✦、按钮 ◉、拉杆 ⟊、开关 ⏻、能力 ★、道具 ◆）。用<b>选择</b>工具点门或装置即可选中，检查器会直接展开定位设置，按住标记拖动就能改位置并自动按当前细分吸附；门检查器可把门定到墙上某个子格，装置检查器可设子格 X / Y。用 8× 或 16× 能把位置定得很细，地图界面上的门与装置也会跟着移动。房间灰盒里门按定位细分显示成对应的子格大小，8× 的门只占八分之一格；地图界面里门保持足够大、容易点选，位置仍落在精确子格上。门所在的墙线会一直画满，门叠在墙线上，不会把边框挖出空白。</p>
     <p><b>材质</b>（9 种）：实心 ▉、平台 ═、危险 ▲、水 ≈、梯子 ╫、出口 ⇥、道具 ◆、敌人 ●，以及单独放在下方的<b>自定义 ✎</b>。前 8 种颜色固定；自定义用色轮自由改色，每个已画子格固化自己当时的颜色，改色轮只影响之后新画的。</p>
     <p>色轮下方「<b>最近使用</b>」有 5 个色块，记录最近 5 个自定义颜色，点任意色块一键切回；还没用过时都显示默认灰蓝色。</p>
     <p>房间模式工具（顺序：选择 / 画笔 / 矩形 / 擦除 / 文本 / 平移）：选择工具点子格可换材质或清除；<b>按住拖动框出一片区域即批量选中</b>，右栏可一次给整片换材质或全部清除，按住 <kbd>Ctrl</kbd> 或 <kbd>Shift</kbd> 再拖框可追加选择。选中的子格用与地图界面一致的青色外轮廓和淡填充，批量选区内部不会逐格描边；光标所在子格是同色更轻的一圈细框。画笔逐格填充，矩形一次填满范围，擦除沿轨迹清除，文本加房间专属标注，平移拖动视图。</p>
@@ -4237,7 +4277,7 @@ const HELP_SECTIONS=[
     <p><b>缩放与平移</b>：桌面用<b>滚轮</b>以光标为中心缩放（10%–1600%），<kbd>空格</kbd> / 中键 / 右键拖动平移，<kbd>F</kbd> 或状态栏「适应」把全部内容装进视图。手机与平板用<b>双指捏合 / 张开</b>缩放地图与房间界面，以两指中点为中心；单指照常绘制或平移，两种手势互不干扰。点状态栏中间的百分比可直接填倍率。</p>
     <p><b>快速定位</b>：顶栏搜索框按名字找房间、区域、门、开启条件、装置和文字，点结果直接把视角移过去并选中；画布右上角小地图显示整图与当前视口，点画面跳转、按住「小地图」标题拖动窗口，电脑端拖右下角还能改变窗口大小。</p>
     <p><b>图层面板</b>：集中开关房间名称、房间边框、条件连线、网格、文本、区域框、门、装置、灰盒预览与小地图，还能一键全部显示或隐藏。关掉的图层在画布和房间灰盒里不再绘制，也不能被点选或框选；切换开关时会清掉该图层已选中的对象。从右侧列表、搜索里主动选中，或用对应工具新建时，该图层会自动重新打开。</p>
-    <p><b>手机 / 平板</b>：左右栏变成抽屉，用顶部「☰ 工具」「检查器 ☰」展开，抽屉内部可上下滚动；色轮窗口窄屏自动居中，帮助菜单变成顶部横向可滑的标签条。</p>`},
+    <p><b>手机 / 平板</b>：左右栏变成抽屉，用顶部「☰ 工具」「检查器 ☰」展开，抽屉内部可上下滚动；色轮窗口窄屏自动居中，帮助菜单变成顶部横向可滑的标签条。触屏没有物理键盘，工具按钮上不显示数字角标，直接点按钮切换工具即可。</p>`},
   {t:'文件与导出',h:`
     <p>顶部「<b>导出 ▾</b>」只管文件：两项直达 <b>导出为 PNG</b>（成图）、<b>导出为 JSON</b>（完整工程）；展开「<b>导出选项 ▸</b>」还可选 <b>SVG 矢量</b>、PNG 的 1×–4× 倍率、透明背景、文字转路径、仅当前房间、按区域分别出图（打包成一个 ZIP）、附带缩略图，也能导出精简工程 JSON。SVG 按房间、墙线、门、条件、装置、文本分层命名。</p>
     <p>「<b>分享 ▾</b>」是独立菜单：一键生成<b>只读分享链接</b>，别人打开即只读，点顶部横幅可另存为可编辑副本。</p>
@@ -4556,6 +4596,14 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();deleteSel();return;}
   if(k==='f'){fit();return;}
   if(ctrl||e.altKey)return;
+  /* 数字键按当前模式的工具条顺序切换：地图 1–8，房间 1–6；
+     顺序直接取 MAP_TOOLS / ROOM_TOOLS，调整工具条时快捷键自动跟着变 */
+  if(/^[1-9]$/.test(e.key)){
+    const list=ui.mode==='map'?MAP_TOOLS:ROOM_TOOLS,t=list[+e.key-1];
+    if(t){e.preventDefault();ui.mode==='map'?setTool(t.id):setRTool(t.id);}
+    return;
+  }
+  /* 字母键按工具 id 固定映射，不受工具条顺序影响 */
   const map={v:'select',b:'paint',r:'rect',e:'erase',d:'door',k:'key',t:'text',h:'pan'};
   if(ui.mode==='map'&&map[k]){setTool(map[k]);}
   else if(ui.mode==='room'&&['select','paint','rect','erase','text','pan'].includes(map[k]||'')){setRTool(map[k]);}
